@@ -148,14 +148,19 @@ class BearerAuthMiddleware(BaseHTTPMiddleware):
 
     def __init__(self, app: ASGIApp, api_key: str) -> None:
         super().__init__(app)
-        self._expected = f"Bearer {api_key}"
+        self._expected_token = api_key
 
     async def dispatch(self, request: Request, call_next):  # type: ignore[override]
         if request.url.path == "/healthz":
             return JSONResponse({"status": "ok"})
 
-        presented = request.headers.get("authorization", "")
-        if not secrets.compare_digest(presented, self._expected):
+        auth_header = request.headers.get("authorization", "")
+        parts = auth_header.split(" ", 1)
+        if (
+            len(parts) != 2
+            or parts[0].lower() != "bearer"
+            or not secrets.compare_digest(parts[1], self._expected_token)
+        ):
             return JSONResponse(
                 {"error": "unauthorized"},
                 status_code=401,
