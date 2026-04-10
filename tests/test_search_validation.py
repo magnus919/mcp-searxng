@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
+import httpx
 import pytest
 import respx
-import httpx
 import stamina
 
 import mcp_searxng.server as srv
 from mcp_searxng.config import Settings
 from mcp_searxng.searxng_client import SearXNGClient
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -88,9 +87,7 @@ async def test_timeout_limit_passed_to_upstream():
 @respx.mock
 async def test_query_exceeding_default_max_length_rejected():
     """Query longer than default max (2048) raises ValueError."""
-    respx.get(f"{_BASE}/search").mock(
-        return_value=httpx.Response(200, json=_EMPTY_RESPONSE)
-    )
+    respx.get(f"{_BASE}/search").mock(return_value=httpx.Response(200, json=_EMPTY_RESPONSE))
     settings = Settings(**_SETTINGS_KWARGS)
     _setup(settings)
     try:
@@ -118,9 +115,7 @@ async def test_query_at_exact_max_length_accepted():
 @respx.mock
 async def test_custom_query_max_length_rejects():
     """Custom query_max_length=10 rejects query of length 11."""
-    respx.get(f"{_BASE}/search").mock(
-        return_value=httpx.Response(200, json=_EMPTY_RESPONSE)
-    )
+    respx.get(f"{_BASE}/search").mock(return_value=httpx.Response(200, json=_EMPTY_RESPONSE))
     settings = Settings(**{**_SETTINGS_KWARGS, "query_max_length": 10})
     _setup(settings)
     try:
@@ -166,13 +161,16 @@ async def test_language_valid_codes_accepted(lang: str):
         _teardown()
 
 
-@pytest.mark.parametrize("lang", [
-    "../../etc",
-    "e",
-    "en 1; DROP TABLE",
-    "123",
-    "",
-])
+@pytest.mark.parametrize(
+    "lang",
+    [
+        "../../etc",
+        "e",
+        "en 1; DROP TABLE",
+        "123",
+        "",
+    ],
+)
 async def test_language_invalid_codes_rejected(lang: str):
     """Invalid language codes raise ValueError before any upstream call."""
     settings = Settings(**_SETTINGS_KWARGS)

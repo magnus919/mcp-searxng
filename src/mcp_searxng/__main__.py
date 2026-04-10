@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import logging
 import sys
-import warnings
 from typing import Any
 
 import uvicorn
@@ -47,7 +47,7 @@ def main() -> None:
         configure_logging(s, stream=sys.stderr)
         # Route Python warnings through logging (which goes to stderr) so
         # they never pollute stdout (D-09).
-        warnings.captureWarnings(True)
+        logging.captureWarnings(True)
         asyncio.run(_run_stdio())
     else:
         configure_logging(s)

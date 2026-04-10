@@ -1,31 +1,87 @@
-"""Skip stubs for tests whose dependencies are in future phases.
+"""Tests that were originally stubs for future-phase features.
 
-These stubs document the behavioral contracts that will be verified
-once the underlying features land. They are NOT placeholders — the
-test body describes the expected behavior in enough detail that
-unskipping them in the target phase is a fill-in-the-blanks exercise.
+TEST-08 (stdio) was a skip-stub until Phase 5. It is now implemented below.
+TEST-09 (aclose) was implemented in Phase 2 and lives here alongside it.
 """
 
 from __future__ import annotations
 
+import json
+import os
+import subprocess
+import sys
+
 import pytest
 
 
-@pytest.mark.skip(reason="--stdio not implemented until Phase 5 (TRANS-01)")
 def test_stdio_stdout_contains_only_jsonrpc():
     """TEST-08: subprocess test for stdio transport stdout cleanliness.
 
-    Contract:
-    - `python -m mcp_searxng --stdio` starts successfully
-    - stdout contains ONLY well-framed JSON-RPC messages
-    - No log lines on stdout (all logging goes to stderr)
-    - No Python warnings on stdout
-    - No tracebacks on stdout
-    - Verified by capturing subprocess stdout and parsing every line as JSON
+    Starts ``python -m mcp_searxng --stdio`` as a subprocess, sends an
+    MCP ``initialize`` request followed by an ``initialized`` notification
+    via stdin, then closes stdin to trigger shutdown.
 
-    Depends on: TRANS-01, TRANS-02 (Phase 5)
-    Unskip when: Phase 5 delivers --stdio entry point
+    Asserts:
+    - Every non-empty line on stdout is valid JSON with a ``jsonrpc`` key.
+    - At least one JSON-RPC response is received (the initialize reply).
+    - No log lines, warnings, or tracebacks leak onto stdout.
     """
+    env = {
+        **os.environ,
+        "SEARXNG_BASE_URL": "http://localhost:9999",  # Does not need to be reachable
+        "MCP_API_KEY": "test-key-for-stdio",
+    }
+
+    # MCP initialize request (JSON-RPC 2.0)
+    init_request = json.dumps(
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-03-26",
+                "capabilities": {},
+                "clientInfo": {"name": "test", "version": "0.1"},
+            },
+        }
+    )
+
+    # MCP initialized notification (no id = notification)
+    initialized_notif = json.dumps(
+        {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized",
+        }
+    )
+
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "mcp_searxng", "--stdio"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env=env,
+        text=True,
+    )
+
+    # Send initialize, then initialized notification, then close stdin
+    stdin_payload = init_request + "\n" + initialized_notif + "\n"
+    stdout_data, stderr_data = proc.communicate(input=stdin_payload, timeout=15)
+
+    # Every non-empty line on stdout must be valid JSON-RPC
+    stdout_lines = [line for line in stdout_data.splitlines() if line.strip()]
+    for i, line in enumerate(stdout_lines):
+        try:
+            parsed = json.loads(line)
+            assert "jsonrpc" in parsed, (
+                f"stdout line {i + 1} is JSON but not JSON-RPC: {line[:200]}"
+            )
+        except json.JSONDecodeError:
+            pytest.fail(f"stdout line {i + 1} is not valid JSON: {line[:200]}")
+
+    # Must have received at least the initialize response
+    assert len(stdout_lines) >= 1, (
+        f"Expected at least 1 JSON-RPC response on stdout, got {len(stdout_lines)}"
+    )
 
 
 async def test_aclose_fires_on_shutdown(test_settings):

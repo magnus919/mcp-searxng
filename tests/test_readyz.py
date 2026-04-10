@@ -29,9 +29,7 @@ async def test_readyz_returns_200_when_upstream_ok(make_app):
 @respx.mock
 async def test_readyz_returns_503_when_upstream_down(make_app):
     """REL-05: GET /readyz -> 503 when upstream unreachable."""
-    respx.get("http://searxng.test/config").mock(
-        side_effect=httpx.ConnectError("refused")
-    )
+    respx.get("http://searxng.test/config").mock(side_effect=httpx.ConnectError("refused"))
     app = make_app()
     async with httpx.AsyncClient(
         transport=ASGITransport(app=app),
@@ -46,9 +44,7 @@ async def test_readyz_returns_503_when_upstream_down(make_app):
 @respx.mock
 async def test_readyz_returns_503_when_upstream_500(make_app):
     """REL-05: GET /readyz -> 503 when upstream returns error."""
-    respx.get("http://searxng.test/config").mock(
-        return_value=httpx.Response(500)
-    )
+    respx.get("http://searxng.test/config").mock(return_value=httpx.Response(500))
     app = make_app()
     async with httpx.AsyncClient(
         transport=ASGITransport(app=app),

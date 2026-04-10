@@ -216,9 +216,7 @@ async def test_probe_happy_path(searxng_settings):
 @respx.mock
 async def test_probe_upstream_500(searxng_settings):
     """probe() returns False when upstream returns 5xx."""
-    respx.get("http://searxng.test/config").mock(
-        return_value=httpx.Response(500)
-    )
+    respx.get("http://searxng.test/config").mock(return_value=httpx.Response(500))
     client = SearXNGClient(searxng_settings)
     result = await client.probe()
     assert result is False
@@ -227,9 +225,7 @@ async def test_probe_upstream_500(searxng_settings):
 @respx.mock
 async def test_probe_connect_error(searxng_settings):
     """probe() returns False when upstream is unreachable."""
-    respx.get("http://searxng.test/config").mock(
-        side_effect=httpx.ConnectError("refused")
-    )
+    respx.get("http://searxng.test/config").mock(side_effect=httpx.ConnectError("refused"))
     client = SearXNGClient(searxng_settings)
     result = await client.probe()
     assert result is False
