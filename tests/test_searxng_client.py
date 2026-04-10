@@ -199,14 +199,37 @@ def test_granular_timeout_applied(searxng_settings):
     assert t.pool == 5.0
 
 
-# --- TEST-06 probe() stubs (Phase 4 scope -- REL-05) ---
+# --- REL-05: probe() ---
 
 
-@pytest.mark.skip(reason="probe() not implemented until Phase 4 (REL-05)")
-async def test_probe_happy_path():
-    """probe() with reachable upstream should return True/OK."""
+@respx.mock
+async def test_probe_happy_path(searxng_settings):
+    """probe() returns True when upstream /config responds 200."""
+    respx.get("http://searxng.test/config").mock(
+        return_value=httpx.Response(200, json={"engines": []})
+    )
+    client = SearXNGClient(searxng_settings)
+    result = await client.probe()
+    assert result is True
 
 
-@pytest.mark.skip(reason="probe() not implemented until Phase 4 (REL-05)")
-async def test_probe_failure():
-    """probe() with unreachable upstream should raise or return failure."""
+@respx.mock
+async def test_probe_upstream_500(searxng_settings):
+    """probe() returns False when upstream returns 5xx."""
+    respx.get("http://searxng.test/config").mock(
+        return_value=httpx.Response(500)
+    )
+    client = SearXNGClient(searxng_settings)
+    result = await client.probe()
+    assert result is False
+
+
+@respx.mock
+async def test_probe_connect_error(searxng_settings):
+    """probe() returns False when upstream is unreachable."""
+    respx.get("http://searxng.test/config").mock(
+        side_effect=httpx.ConnectError("refused")
+    )
+    client = SearXNGClient(searxng_settings)
+    result = await client.probe()
+    assert result is False

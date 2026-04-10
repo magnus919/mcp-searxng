@@ -64,3 +64,22 @@ async def http_client(app):
         headers={"Authorization": f"Bearer {TEST_API_KEY}"},
     ) as client:
         yield client
+
+
+@pytest.fixture
+def make_app():
+    """Factory fixture: build an ASGI app with custom Settings kwargs.
+
+    Usage: app = make_app(mcp_allowed_origins=["https://example.com"], rate_limit_per_minute=5)
+    """
+
+    def _make(**overrides):
+        kwargs = {**TEST_SETTINGS_KWARGS, **overrides}
+        settings = Settings(**kwargs)
+        srv._settings = settings
+        srv._client = None
+        return srv.build_app()
+
+    yield _make
+    srv._settings = None
+    srv._client = None
