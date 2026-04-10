@@ -77,7 +77,9 @@ class Settings(BaseSettings):
     )
     mcp_host: str = Field(
         default="127.0.0.1",
-        description="Bind address for the MCP server. Defaults to localhost; set to 0.0.0.0 in Docker.",
+        description=(
+            "Bind address for the MCP server. Defaults to localhost; set to 0.0.0.0 in Docker."
+        ),
     )
     mcp_port: int = Field(
         default=8000,
