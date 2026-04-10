@@ -24,6 +24,7 @@ EXPECTED_PARAMS = {
     "pageno",
     "time_range",
     "safesearch",
+    "timeout_limit",
 }
 
 
