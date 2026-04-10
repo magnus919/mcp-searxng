@@ -9,7 +9,7 @@
 
 - [x] **Phase 1: Testability Refactor + First Tests** - Refactor module-level side effects and establish the pytest + respx + httpx.ASGITransport test harness with full auth and client coverage
 - [x] **Phase 2: Structured Logging + Lifespan** - Wire structured logging (structlog, JSON/text toggle) and graceful shutdown (SearXNGClient.aclose via lifespan handler) so every downstream phase emits parseable logs from day one
-- [ ] **Phase 3: Client Hardening** - Add granular httpx timeouts, retry with bounded backoff (stamina), total-time budget, and disable follow_redirects so upstream failures are handled reliably
+- [x] **Phase 3: Client Hardening** - Add granular httpx timeouts, retry with bounded backoff (stamina), total-time budget, and disable follow_redirects so upstream failures are handled reliably
 - [ ] **Phase 4: Middleware Stack + Spec Compliance** - Rewrite auth as pure ASGI, add Origin validation, request logging middleware, rate limiting, /readyz deep health check, and structured auth-failure audit logging
 - [ ] **Phase 5: Search Tool Completion + Input Hardening + stdio** - Ship the three SEARCH feature changes, add query/language input validation, and wire the stdio transport entry point
 - [ ] **Phase 6: Distribution** - Bundle SearXNG into docker-compose.yml with shipped settings.yml, harden the Dockerfile with pinned digest + uv.lock + .dockerignore, and ship the override example
@@ -128,7 +128,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Testability Refactor + First Tests | 3/3 | Complete | 2026-04-10 |
 | 2. Structured Logging + Lifespan | 2/2 | Complete | 2026-04-10 |
-| 3. Client Hardening | 0/2 | Planned | - |
+| 3. Client Hardening | 2/2 | Complete | 2026-04-10 |
 | 4. Middleware Stack + Spec Compliance | 0/? | Not started | - |
 | 5. Search Tool Completion + Input Hardening + stdio | 0/? | Not started | - |
 | 6. Distribution | 0/? | Not started | - |
