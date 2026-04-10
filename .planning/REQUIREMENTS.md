@@ -10,9 +10,9 @@ Grouped by category. Every requirement is testable and atomic. "User" here is du
 
 ### SEARCH — Complete `/search` parameter coverage
 
-- [ ] **SEARCH-01**: The `search` tool accepts `time_range="week"` and forwards it to SearXNG. (Bug fix — upstream accepts `day|week|month|year`; the current `Literal` silently rejects `"week"`.)
-- [ ] **SEARCH-02**: The `search` tool accepts a `timeout_limit: float | None = None` parameter that sets the upstream per-query engine-fanout timeout. The parameter is passed through to SearXNG `/search`.
-- [ ] **SEARCH-03**: The `search` tool's docstring documents all 8 SearXNG JSON response keys (adds `query` to the previously-listed 7) and the inline query syntax (`!bang`, `!!bang`, `:lang`, `<N`) that already works through SearXNG's query parser.
+- [x] **SEARCH-01**: The `search` tool accepts `time_range="week"` and forwards it to SearXNG. (Bug fix — upstream accepts `day|week|month|year`; the current `Literal` silently rejects `"week"`.)
+- [x] **SEARCH-02**: The `search` tool accepts a `timeout_limit: float | None = None` parameter that sets the upstream per-query engine-fanout timeout. The parameter is passed through to SearXNG `/search`.
+- [x] **SEARCH-03**: The `search` tool's docstring documents all 8 SearXNG JSON response keys (adds `query` to the previously-listed 7) and the inline query syntax (`!bang`, `!!bang`, `:lang`, `<N`) that already works through SearXNG's query parser.
 
 ### TEST — Automated test suite
 
@@ -34,9 +34,9 @@ Grouped by category. Every requirement is testable and atomic. "User" here is du
 - [x] **SEC-04**: `MCP_HOST` defaults to `127.0.0.1` in `Settings`. Docker Compose explicitly overrides to `0.0.0.0` via `.env`.
 - [x] **SEC-05**: Per-IP rate limiting is applied to the MCP endpoint. `/healthz` and `/readyz` bypass the limiter. Default: `RATE_LIMIT_PER_MINUTE=60`, configurable via env.
 - [x] **SEC-06**: Failed authentication attempts emit a structured `warning`-level log entry containing `client_ip` and a failure classification (`missing`, `malformed`, `wrong_token`, `origin_mismatch`). The presented token is **never** logged (not even a prefix).
-- [ ] **SEC-07**: The `search` tool's `query` parameter is capped at a configurable maximum length (default: 2048 chars). Over-cap queries are rejected with a clear error before any upstream call.
+- [x] **SEC-07**: The `search` tool's `query` parameter is capped at a configurable maximum length (default: 2048 chars). Over-cap queries are rejected with a clear error before any upstream call.
 - [ ] **SEC-08**: `SearXNGClient`'s `httpx.AsyncClient` is configured with `follow_redirects=False` to prevent cross-host credential leakage on basic-auth upstreams.
-- [ ] **SEC-09**: The `search` tool's `language` parameter is validated against a regex pattern (or kept free-form and documented as "best effort" — choose one explicitly).
+- [x] **SEC-09**: The `search` tool's `language` parameter is validated against a regex pattern (or kept free-form and documented as "best effort" — choose one explicitly).
 - [x] **SEC-10**: `X-Forwarded-For` is honored only when `MCP_FORWARDED_ALLOW_IPS` is explicitly set (defaults to empty); `uvicorn.run(..., proxy_headers=..., forwarded_allow_ips=...)` is wired accordingly so rate limiting keys on the real client IP behind a reverse proxy.
 
 ### REL — Reliability
@@ -59,9 +59,9 @@ Grouped by category. Every requirement is testable and atomic. "User" here is du
 
 ### TRANS — Transports
 
-- [ ] **TRANS-01**: The server supports an opt-in stdio transport entry point via `python -m mcp_searxng --stdio`. It shares the same `@mcp.tool()` registrations as the HTTP transport (single module-level `FastMCP` instance).
-- [ ] **TRANS-02**: In stdio mode, **all** logging goes to stderr. Stdout contains only JSON-RPC framing. `warnings.captureWarnings(True)` routes Python warnings to the logger. A CI test asserts this via subprocess.
-- [ ] **TRANS-03**: The stdio entry point reuses the same `SearXNGClient` lifespan as HTTP (open on start, close on stop).
+- [x] **TRANS-01**: The server supports an opt-in stdio transport entry point via `python -m mcp_searxng --stdio`. It shares the same `@mcp.tool()` registrations as the HTTP transport (single module-level `FastMCP` instance).
+- [x] **TRANS-02**: In stdio mode, **all** logging goes to stderr. Stdout contains only JSON-RPC framing. `warnings.captureWarnings(True)` routes Python warnings to the logger. A CI test asserts this via subprocess.
+- [x] **TRANS-03**: The stdio entry point reuses the same `SearXNGClient` lifespan as HTTP (open on start, close on stop).
 - [ ] **TRANS-04**: The README documents how to set `MCP_API_KEY` when running in stdio mode (where bearer auth is meaningless, but `Settings` still requires a value).
 
 ### DIST — Distribution (bundled compose + reproducible builds)
@@ -157,9 +157,9 @@ Populated by roadmapper during roadmap creation. Each requirement maps to exactl
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SEARCH-01 | Phase 5 | Pending |
-| SEARCH-02 | Phase 5 | Pending |
-| SEARCH-03 | Phase 5 | Pending |
+| SEARCH-01 | Phase 5 | Done (05-01) |
+| SEARCH-02 | Phase 5 | Done (05-01) |
+| SEARCH-03 | Phase 5 | Done (05-01) |
 | TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 1 | Complete |
 | TEST-03 | Phase 1 | Complete |
@@ -175,9 +175,9 @@ Populated by roadmapper during roadmap creation. Each requirement maps to exactl
 | SEC-04 | Phase 4 | Done (04-01) |
 | SEC-05 | Phase 4 | Done (04-01) |
 | SEC-06 | Phase 4 | Done (04-01) |
-| SEC-07 | Phase 5 | Pending |
+| SEC-07 | Phase 5 | Done (05-01) |
 | SEC-08 | Phase 3 | Pending |
-| SEC-09 | Phase 5 | Pending |
+| SEC-09 | Phase 5 | Done (05-01) |
 | SEC-10 | Phase 4 | Done (04-01) |
 | REL-01 | Phase 3 | Pending |
 | REL-02 | Phase 3 | Pending |
@@ -191,9 +191,9 @@ Populated by roadmapper during roadmap creation. Each requirement maps to exactl
 | OBS-03 | Phase 2 | Done (02-01) |
 | OBS-04 | Phase 2 | Done (02-01) |
 | OBS-05 | Phase 2 | Done (02-01) |
-| TRANS-01 | Phase 5 | Pending |
-| TRANS-02 | Phase 5 | Pending |
-| TRANS-03 | Phase 5 | Pending |
+| TRANS-01 | Phase 5 | Done (05-01) |
+| TRANS-02 | Phase 5 | Done (05-01) |
+| TRANS-03 | Phase 5 | Done (05-01) |
 | TRANS-04 | Phase 5 | Pending |
 | DIST-01 | Phase 6 | Pending |
 | DIST-02 | Phase 6 | Pending |

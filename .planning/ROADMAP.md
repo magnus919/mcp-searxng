@@ -95,7 +95,7 @@ Plans:
   4. A subprocess test asserts stdout from stdio mode contains zero non-JSON-RPC lines (no log pollution, no Python warnings, no tracebacks)
 **Plans:** 2 plans
 Plans:
-- [ ] 05-01-PLAN.md -- Search tool features (time_range week, timeout_limit, docstring), input validation (query length, language regex), stdio entry point with lifespan + stderr logging
+- [x] 05-01-PLAN.md -- Search tool features (time_range week, timeout_limit, docstring), input validation (query length, language regex), stdio entry point with lifespan + stderr logging
 - [ ] 05-02-PLAN.md -- Tests: search features, input validation, unskip TEST-08 stdio subprocess test, full suite verification
 **Research needed**: no
 **UI hint**: no
@@ -136,6 +136,6 @@ Plans:
 | 2. Structured Logging + Lifespan | 2/2 | Complete | 2026-04-10 |
 | 3. Client Hardening | 2/2 | Complete | 2026-04-10 |
 | 4. Middleware Stack + Spec Compliance | 2/2 | Complete | 2026-04-10 |
-| 5. Search Tool Completion + Input Hardening + stdio | 0/2 | Not started | - |
+| 5. Search Tool Completion + Input Hardening + stdio | 1/2 | In progress | - |
 | 6. Distribution | 0/? | Not started | - |
 | 7. CI, Documentation, and Release | 0/? | Not started | - |

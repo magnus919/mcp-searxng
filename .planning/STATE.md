@@ -30,20 +30,20 @@ progress:
 ## Current Position
 
 **Milestone:** v1
-**Phase:** 4 (complete)
-**Plan:** 2 of 2 complete
-**Status:** Phase 4 complete, ready for Phase 5
+**Phase:** 5 (in progress)
+**Plan:** 1 of 2 complete
+**Status:** Phase 5, Plan 01 complete, ready for Plan 02 (tests)
 
 ```
 Phase: [X][X][X][X][ ][ ][ ] 4/7
-Plan:  [X][X] 2/2
+Plan:  [X][ ] 1/2
 ```
 
 ## Performance Metrics
 
 | Metric | Value |
 |--------|-------|
-| Plans completed | 9 |
+| Plans completed | 10 |
 | Plans failed | 0 |
 | Phases completed | 4/7 |
 | Requirements delivered | 29/63 |
@@ -83,6 +83,10 @@ Plan:  [X][X] 2/2
 - make_app factory fixture replaces srv._settings/_client for custom config per test
 - structlog.testing.capture_logs() for all log assertion tests (auth audit, request log)
 - Config tests pass _env_file=None to avoid .env interference
+- Compiled regex _LANGUAGE_RE at module scope for single compilation, not per-call
+- asyncio.run(_run_stdio()) for stdio mode (calling async method directly, not SDK sync wrapper)
+- configure_logging stream param defaults to sys.stderr via `stream or sys.stderr`
+- Query validation ordering: length check first (fast), then language regex (conditional)
 
 ### Key Technical Constraints
 
@@ -105,10 +109,10 @@ Plan:  [X][X] 2/2
 
 ## Session Continuity
 
-**Last session:** 2026-04-10T22:09:28Z
-**What happened:** Executed Phase 4 Plan 02 (Middleware Tests): wrote 29 new tests across 6 new/updated files covering auth audit logging (SEC-06), origin validation (SEC-03), rate limiting (SEC-05), request logging (OBS-02), /readyz (REL-05/REL-06), probe() (REL-05), and config defaults (SEC-04). Replaced 2 skipped probe stubs with 3 real tests. Added make_app factory fixture. Full suite: 63 passed, 1 skipped. Phase 4 complete.
-**Next step:** Begin Phase 5
+**Last session:** 2026-04-10T22:57:00Z
+**What happened:** Executed Phase 5 Plan 01 (Search Features + Input Validation + stdio): added time_range="week" and timeout_limit to search tool, updated docstring with 8 response keys + inline syntax, added query_max_length config field (default 2048) and language regex validation, wired --stdio entry point with _lifespan_cm and stderr-only logging. Full suite: 63 passed, 1 skipped.
+**Next step:** Execute Phase 5 Plan 02 (tests for search features, input validation, unskip stdio subprocess test)
 **Open threads:** None
 
 ---
-*Last updated: 2026-04-10 after 04-02 execution*
+*Last updated: 2026-04-10 after 05-01 execution*
