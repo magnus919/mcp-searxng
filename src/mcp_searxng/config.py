@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -19,10 +21,7 @@ class Settings(BaseSettings):
     # --- Upstream SearXNG ----------------------------------------------------
     searxng_base_url: str = Field(
         ...,
-        description=(
-            "Base URL of the upstream SearXNG instance, "
-            "e.g. https://searx.example.com"
-        ),
+        description=("Base URL of the upstream SearXNG instance, e.g. https://searx.example.com"),
     )
     searxng_username: str | None = Field(
         default=None,
@@ -62,4 +61,11 @@ class Settings(BaseSettings):
     log_level: str = Field(
         default="INFO",
         description="Python log level (DEBUG, INFO, WARNING, ERROR).",
+    )
+    log_format: Literal["json", "text"] = Field(
+        default="text",
+        description=(
+            "Log output format. 'json' for machine-parseable NDJSON, "
+            "'text' for human-readable console."
+        ),
     )
