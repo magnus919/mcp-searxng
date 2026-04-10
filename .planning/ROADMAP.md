@@ -60,7 +60,10 @@ Plans:
   2. A respx test injects 2x503 then 200 and observes retry success; a test injects 3x503 and observes a raised exception; a test injects a 4xx and confirms it is never retried
   3. A test sets `SEARXNG_TOTAL_BUDGET` to a short value and injects a slow upstream, then asserts the call raises `TimeoutError` within approximately the budget duration (not the sum of per-attempt timeouts)
   4. `httpx.AsyncClient` is configured with `follow_redirects=False` so cross-host redirects cannot leak basic-auth credentials
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 03-01-PLAN.md -- Add stamina dep, granular timeouts, retry logic, follow_redirects=False, total budget wrapping
+- [ ] 03-02-PLAN.md -- Unskip retry stubs, add follow_redirects/timeout/budget tests, full suite verification
 **Research needed**: no
 **UI hint**: no
 
@@ -125,7 +128,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Testability Refactor + First Tests | 3/3 | Complete | 2026-04-10 |
 | 2. Structured Logging + Lifespan | 2/2 | Complete | 2026-04-10 |
-| 3. Client Hardening | 0/? | Not started | - |
+| 3. Client Hardening | 0/2 | Planned | - |
 | 4. Middleware Stack + Spec Compliance | 0/? | Not started | - |
 | 5. Search Tool Completion + Input Hardening + stdio | 0/? | Not started | - |
 | 6. Distribution | 0/? | Not started | - |
