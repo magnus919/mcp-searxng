@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import httpx
 import pytest
+import structlog
 from httpx import ASGITransport
 
 import mcp_searxng.server as srv
@@ -15,6 +16,13 @@ TEST_SETTINGS_KWARGS = {
     "searxng_base_url": "http://searxng.test",
     "mcp_api_key": TEST_API_KEY,
 }
+
+
+@pytest.fixture(autouse=True)
+def _reset_structlog():
+    """Reset structlog between tests to prevent cached-logger leakage."""
+    yield
+    structlog.reset_defaults()
 
 
 @pytest.fixture
