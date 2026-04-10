@@ -10,7 +10,7 @@
 - [x] **Phase 1: Testability Refactor + First Tests** - Refactor module-level side effects and establish the pytest + respx + httpx.ASGITransport test harness with full auth and client coverage
 - [x] **Phase 2: Structured Logging + Lifespan** - Wire structured logging (structlog, JSON/text toggle) and graceful shutdown (SearXNGClient.aclose via lifespan handler) so every downstream phase emits parseable logs from day one
 - [x] **Phase 3: Client Hardening** - Add granular httpx timeouts, retry with bounded backoff (stamina), total-time budget, and disable follow_redirects so upstream failures are handled reliably
-- [ ] **Phase 4: Middleware Stack + Spec Compliance** - Rewrite auth as pure ASGI, add Origin validation, request logging middleware, rate limiting, /readyz deep health check, and structured auth-failure audit logging
+- [x] **Phase 4: Middleware Stack + Spec Compliance** - Rewrite auth as pure ASGI, add Origin validation, request logging middleware, rate limiting, /readyz deep health check, and structured auth-failure audit logging
 - [ ] **Phase 5: Search Tool Completion + Input Hardening + stdio** - Ship the three SEARCH feature changes, add query/language input validation, and wire the stdio transport entry point
 - [ ] **Phase 6: Distribution** - Bundle SearXNG into docker-compose.yml with shipped settings.yml, harden the Dockerfile with pinned digest + uv.lock + .dockerignore, and ship the override example
 - [ ] **Phase 7: CI, Documentation, and Release** - Stand up GitHub Actions CI + multi-arch GHCR release pipeline, write public-facing docs (README, CHANGELOG, SECURITY.md, CONTRIBUTING.md), and cut v0.1.0
@@ -93,7 +93,10 @@ Plans:
   2. A query exceeding `QUERY_MAX_LENGTH` (default 2048) is rejected with a clear error before any upstream call is made; the `language` parameter is validated against a defined pattern
   3. `python -m mcp_searxng --stdio` starts successfully, shares the same `@mcp.tool()` registrations as HTTP mode, uses the same lifespan for SearXNGClient, and routes all logging to stderr so stdout contains only JSON-RPC framing
   4. A subprocess test asserts stdout from stdio mode contains zero non-JSON-RPC lines (no log pollution, no Python warnings, no tracebacks)
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 05-01-PLAN.md -- Search tool features (time_range week, timeout_limit, docstring), input validation (query length, language regex), stdio entry point with lifespan + stderr logging
+- [ ] 05-02-PLAN.md -- Tests: search features, input validation, unskip TEST-08 stdio subprocess test, full suite verification
 **Research needed**: no
 **UI hint**: no
 
@@ -133,6 +136,6 @@ Plans:
 | 2. Structured Logging + Lifespan | 2/2 | Complete | 2026-04-10 |
 | 3. Client Hardening | 2/2 | Complete | 2026-04-10 |
 | 4. Middleware Stack + Spec Compliance | 2/2 | Complete | 2026-04-10 |
-| 5. Search Tool Completion + Input Hardening + stdio | 0/? | Not started | - |
+| 5. Search Tool Completion + Input Hardening + stdio | 0/2 | Not started | - |
 | 6. Distribution | 0/? | Not started | - |
 | 7. CI, Documentation, and Release | 0/? | Not started | - |
