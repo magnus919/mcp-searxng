@@ -6,9 +6,9 @@ status: executing
 last_updated: "2026-04-10T18:30:00Z"
 progress:
   total_phases: 7
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 7
-  completed_plans: 7
+  completed_plans: 8
   percent: 100
 ---
 
@@ -30,23 +30,23 @@ progress:
 ## Current Position
 
 **Milestone:** v1
-**Phase:** 4
-**Plan:** 1 of 2 complete
-**Status:** Executing Phase 4 (04-01 complete, 04-02 next)
+**Phase:** 4 (complete)
+**Plan:** 2 of 2 complete
+**Status:** Phase 4 complete, ready for Phase 5
 
 ```
-Phase: [X][X][X][ ][ ][ ][ ] 3/7
-Plan:  [X][ ] 1/2
+Phase: [X][X][X][X][ ][ ][ ] 4/7
+Plan:  [X][X] 2/2
 ```
 
 ## Performance Metrics
 
 | Metric | Value |
 |--------|-------|
-| Plans completed | 8 |
+| Plans completed | 9 |
 | Plans failed | 0 |
-| Phases completed | 3/7 |
-| Requirements delivered | 19/63 |
+| Phases completed | 4/7 |
+| Requirements delivered | 29/63 |
 | Research phases needed | 2 (Phases 4, 6) |
 
 ## Accumulated Context
@@ -80,6 +80,9 @@ Plan:  [X][ ] 1/2
 - /readyz requires authentication (REL-06), /healthz does not
 - Auth failure audit log classifies as missing/malformed/wrong_token/origin_mismatch without logging token material
 - probe() uses hardcoded 5s timeout, single-shot (no retries via stamina)
+- make_app factory fixture replaces srv._settings/_client for custom config per test
+- structlog.testing.capture_logs() for all log assertion tests (auth audit, request log)
+- Config tests pass _env_file=None to avoid .env interference
 
 ### Key Technical Constraints
 
@@ -102,10 +105,10 @@ Plan:  [X][ ] 1/2
 
 ## Session Continuity
 
-**Last session:** 2026-04-10T21:49:21Z
-**What happened:** Executed Phase 4 Plan 01 (Middleware Stack): rewrote BearerAuthMiddleware as pure ASGI, added OriginMiddleware, RateLimitMiddleware (TokenBucket), RequestLogMiddleware, /readyz deep health check via SearXNGClient.probe(), auth audit logging with classification. Changed MCP_HOST default to 127.0.0.1. Added mcp_allowed_origins, rate_limit_per_minute, mcp_forwarded_allow_ips config fields. Wired proxy_headers in uvicorn.run(). 34 passed, 3 skipped.
-**Next step:** Execute Phase 4 Plan 02 (middleware tests)
+**Last session:** 2026-04-10T22:09:28Z
+**What happened:** Executed Phase 4 Plan 02 (Middleware Tests): wrote 29 new tests across 6 new/updated files covering auth audit logging (SEC-06), origin validation (SEC-03), rate limiting (SEC-05), request logging (OBS-02), /readyz (REL-05/REL-06), probe() (REL-05), and config defaults (SEC-04). Replaced 2 skipped probe stubs with 3 real tests. Added make_app factory fixture. Full suite: 63 passed, 1 skipped. Phase 4 complete.
+**Next step:** Begin Phase 5
 **Open threads:** None
 
 ---
-*Last updated: 2026-04-10 after 04-01 execution*
+*Last updated: 2026-04-10 after 04-02 execution*
