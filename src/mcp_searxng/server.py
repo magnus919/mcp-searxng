@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
-import logging
+import hashlib
 import secrets
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Any, Literal
 
+import structlog
 from mcp.server.fastmcp import FastMCP
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
@@ -15,7 +18,7 @@ from starlette.types import ASGIApp
 from .config import Settings
 from .searxng_client import SearXNGClient
 
-logger = logging.getLogger("mcp_searxng")
+logger = structlog.get_logger("mcp_searxng")
 
 _settings: Settings | None = None
 _client: SearXNGClient | None = None
@@ -33,6 +36,18 @@ def get_client() -> SearXNGClient:
     if _client is None:
         _client = SearXNGClient(get_settings())
     return _client
+
+
+@asynccontextmanager
+async def _lifespan_cm() -> AsyncIterator[None]:
+    """Open resources on startup, close them on shutdown."""
+    client = get_client()
+    logger.info("server_startup")
+    try:
+        yield
+    finally:
+        await client.aclose()
+        logger.info("server_shutdown")
 
 
 mcp = FastMCP(
@@ -100,12 +115,14 @@ async def search(
         safesearch: Filter level. `0` = off, `1` = moderate, `2` = strict.
     """
     logger.info(
-        "search query=%r categories=%s engines=%s pageno=%s",
-        query,
-        categories,
-        engines,
-        pageno,
+        "search",
+        query_len=len(query),
+        query_sha1=hashlib.sha1(query.encode()).hexdigest()[:12],
+        categories=categories,
+        engines=engines,
+        pageno=pageno,
     )
+    logger.debug("search", query=query)
     return await get_client().search(
         q=query,
         categories=categories,
@@ -172,6 +189,15 @@ class BearerAuthMiddleware(BaseHTTPMiddleware):
 def build_app() -> ASGIApp:
     """Build the ASGI app: FastMCP's Streamable HTTP app + auth middleware."""
     app = mcp.streamable_http_app()
+
+    original_lifespan = app.router.lifespan_context
+
+    @asynccontextmanager
+    async def composed(a: ASGIApp) -> AsyncIterator[None]:
+        async with _lifespan_cm(), original_lifespan(a):
+            yield
+
+    app.router.lifespan_context = composed
     app.add_middleware(
         BearerAuthMiddleware,
         api_key=get_settings().mcp_api_key.get_secret_value(),

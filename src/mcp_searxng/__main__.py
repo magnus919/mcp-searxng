@@ -2,24 +2,21 @@
 
 from __future__ import annotations
 
-import logging
-
 import uvicorn
 
+from .logging import configure_logging
 from .server import build_app, get_settings
 
 
 def main() -> None:
     s = get_settings()
-    logging.basicConfig(
-        level=s.log_level.upper(),
-        format="%(asctime)s %(levelname)s %(name)s %(message)s",
-    )
+    configure_logging(s)
     uvicorn.run(
         build_app(),
         host=s.mcp_host,
         port=s.mcp_port,
         log_level=s.log_level.lower(),
+        log_config=None,
     )
 
 
