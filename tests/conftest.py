@@ -1,0 +1,50 @@
+"""Shared pytest fixtures for mcp-searxng test suite."""
+
+from __future__ import annotations
+
+import httpx
+import pytest
+from httpx import ASGITransport
+
+import mcp_searxng.server as srv
+from mcp_searxng.config import Settings
+
+TEST_API_KEY = "test-api-key-for-pytest"
+
+TEST_SETTINGS_KWARGS = {
+    "searxng_base_url": "http://searxng.test",
+    "mcp_api_key": TEST_API_KEY,
+}
+
+
+@pytest.fixture
+def test_settings() -> Settings:
+    """Create a Settings instance with dummy values — no .env needed."""
+    return Settings(**TEST_SETTINGS_KWARGS)
+
+
+@pytest.fixture
+def app(test_settings):
+    """Build a fresh ASGI app per test with injected settings.
+
+    Resets server module caches before and after each test (D-04).
+    """
+    srv._settings = test_settings
+    srv._client = None
+    yield srv.build_app()
+    srv._settings = None
+    srv._client = None
+
+
+@pytest.fixture
+async def http_client(app):
+    """Async httpx client hitting the ASGI app in-process (TEST-02).
+
+    Pre-configured with the test bearer token.
+    """
+    async with httpx.AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="http://test",
+        headers={"Authorization": f"Bearer {TEST_API_KEY}"},
+    ) as client:
+        yield client
