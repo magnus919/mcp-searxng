@@ -76,12 +76,32 @@ class Settings(BaseSettings):
         ),
     )
     mcp_host: str = Field(
-        default="0.0.0.0",
-        description="Bind address for the MCP server inside the container.",
+        default="127.0.0.1",
+        description="Bind address for the MCP server. Defaults to localhost; set to 0.0.0.0 in Docker.",
     )
     mcp_port: int = Field(
         default=8000,
         description="Bind port for the MCP server inside the container.",
+    )
+    mcp_allowed_origins: list[str] = Field(
+        default=["*"],
+        description=(
+            "Allowed Origin header values for MCP spec compliance. "
+            "Comma-separated in env var, e.g. 'https://example.com,https://other.com'. "
+            "Use '*' to allow all origins (default, suitable for non-browser clients)."
+        ),
+    )
+    rate_limit_per_minute: int = Field(
+        default=60,
+        description="Maximum requests per minute per client IP. /healthz and /readyz are exempt.",
+    )
+    mcp_forwarded_allow_ips: str = Field(
+        default="",
+        description=(
+            "Comma-separated trusted proxy IPs for X-Forwarded-For. "
+            "When set, uvicorn's ProxyHeadersMiddleware rewrites scope['client'] "
+            "with the real client IP. Empty string disables proxy header processing."
+        ),
     )
 
     # --- Logging -------------------------------------------------------------

@@ -104,6 +104,25 @@ class SearXNGClient:
         """
         return await self._get_with_retry("/config", {})
 
+    async def probe(self) -> bool:
+        """Lightweight upstream reachability check for /readyz.
+
+        Single-shot GET to /config with a short independent timeout.
+        Does NOT use retry machinery or the total budget -- the probe
+        answers "is upstream reachable RIGHT NOW", not "can we eventually
+        reach upstream".
+
+        Returns True if upstream responds with 2xx, False otherwise.
+        """
+        try:
+            response = await self._client.get(
+                "/config",
+                timeout=httpx.Timeout(5.0),
+            )
+            return response.status_code < 400
+        except httpx.HTTPError:
+            return False
+
     async def aclose(self) -> None:
         """Close the underlying HTTP client."""
         await self._client.aclose()
