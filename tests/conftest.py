@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import httpx
 import pytest
+import stamina
 import structlog
 from httpx import ASGITransport
 
@@ -23,6 +24,13 @@ def _reset_structlog():
     """Reset structlog between tests to prevent cached-logger leakage."""
     yield
     structlog.reset_defaults()
+
+
+@pytest.fixture(autouse=True)
+def _reset_stamina():
+    """Ensure stamina testing mode is reset between tests."""
+    yield
+    stamina.set_testing(False)
 
 
 @pytest.fixture
