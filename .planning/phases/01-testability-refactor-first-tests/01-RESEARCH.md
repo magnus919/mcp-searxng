@@ -492,22 +492,25 @@ app.add_middleware(BearerAuthMiddleware, api_key="secret")
 
 **A2 confidence:** HIGH — respx 0.23.x intercepts at the transport layer globally. [CITED: respx documentation]
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **D-06 reinterpretation required**
    - What we know: FastMCP silently strips extra/unknown params rather than returning a JSON-RPC error [VERIFIED]
    - What's unclear: The CONTEXT.md decision says "Tests assert that sending these extra params via JSON-RPC returns an error." This cannot be done with the current FastMCP behavior.
    - Recommendation: Reinterpret TEST-07 as: "assert that the `search` tool function signature (via `inspect.signature`) does not contain `enabled_plugins`, `autocomplete`, `image_proxy`, or `theme` as parameters." This is a schema/contract test rather than a runtime rejection test. The planner should include this reinterpretation or flag it for user confirmation.
+   - RESOLVED: User accepted reinterpretation. Plan 01-02 Task 3 implements signature inspection test.
 
 2. **`SearXNGClient.probe()` does not exist yet**
    - What we know: TEST-06 references `SearXNGClient.probe()` but the method is not in the current `searxng_client.py`. The current code has only `search()`, `config()`, and `aclose()`.
    - What's unclear: Is `probe()` a Phase 1 deliverable or a Phase 4 concern (where `/readyz` is built)?
    - Recommendation: REQUIREMENTS.md REL-05 (which requires `probe()`) is Phase 4 scope. Phase 1 should write TEST-06 to cover only `search()` and `config()`, with a `pytest.mark.skip` stub for `probe()` similar to TEST-08/TEST-09.
+   - RESOLVED: Phase 1 covers search() + config() only. probe() skip stubs included in Plan 01-02 Task 2.
 
 3. **TEST-05 retry coverage vs Phase 3 scope**
    - What we know: TEST-05 requires retry tests (2×503 then 200, 3×503 → raises, ConnectError retry). Retry logic is a Phase 3 deliverable (REL-02).
    - What's unclear: Should Phase 1 write stub tests for retry behavior that are skipped until Phase 3?
    - Recommendation: Phase 1 covers only happy path and simple failure path for `search()`. Retry-specific tests are stubs (skip) until Phase 3 wires the retry policy.
+   - RESOLVED: Plan 01-02 Task 2 delivers happy path + error tests with retry skip stubs.
 
 ## Environment Availability
 
