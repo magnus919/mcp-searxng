@@ -23,8 +23,8 @@ Grouped by category. Every requirement is testable and atomic. "User" here is du
 - [x] **TEST-05**: `SearXNGClient.search()` tests cover: happy path; 2×503 then 200 → retry succeeds; 3×503 → raises; 4xx → never retried; `ConnectError` → retry; request duration > total budget → raises `TimeoutError` in ~budget seconds (all via `respx`).
 - [x] **TEST-06**: `SearXNGClient.config()` and `SearXNGClient.probe()` have equivalent happy/failure coverage.
 - [x] **TEST-07**: Negative-scope guardrail tests assert that `enabled_plugins`, `autocomplete`, `image_proxy`, and `theme` are **not** accepted parameters on the `search` tool.
-- [ ] **TEST-08**: A subprocess-based test invokes `python -m mcp_searxng --stdio` and asserts that stdout contains only well-framed JSON-RPC messages (no log pollution, no warnings, no tracebacks on stdout).
-- [ ] **TEST-09**: A test asserts the `SearXNGClient.aclose()` lifespan hook fires on shutdown (guards against SDK bug #1300 regression on version upgrades).
+- [x] **TEST-08**: A subprocess-based test invokes `python -m mcp_searxng --stdio` and asserts that stdout contains only well-framed JSON-RPC messages (no log pollution, no warnings, no tracebacks on stdout).
+- [x] **TEST-09**: A test asserts the `SearXNGClient.aclose()` lifespan hook fires on shutdown (guards against SDK bug #1300 regression on version upgrades).
 
 ### SEC — Security hardening
 
@@ -160,15 +160,15 @@ Populated by roadmapper during roadmap creation. Each requirement maps to exactl
 | SEARCH-01 | Phase 5 | Pending |
 | SEARCH-02 | Phase 5 | Pending |
 | SEARCH-03 | Phase 5 | Pending |
-| TEST-01 | Phase 1 | Pending |
-| TEST-02 | Phase 1 | Pending |
-| TEST-03 | Phase 1 | Pending |
+| TEST-01 | Phase 1 | Complete |
+| TEST-02 | Phase 1 | Complete |
+| TEST-03 | Phase 1 | Complete |
 | TEST-04 | Phase 1 | Complete |
 | TEST-05 | Phase 1 | Complete |
 | TEST-06 | Phase 1 | Complete |
 | TEST-07 | Phase 1 | Complete |
-| TEST-08 | Phase 1 | Pending |
-| TEST-09 | Phase 1 | Pending |
+| TEST-08 | Phase 1 | Complete |
+| TEST-09 | Phase 1 | Complete |
 | SEC-01 | Phase 4 | Pending |
 | SEC-02 | Phase 4 | Pending |
 | SEC-03 | Phase 4 | Pending |

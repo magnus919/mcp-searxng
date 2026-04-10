@@ -7,7 +7,7 @@
 
 ## Phases
 
-- [ ] **Phase 1: Testability Refactor + First Tests** - Refactor module-level side effects and establish the pytest + respx + httpx.ASGITransport test harness with full auth and client coverage
+- [x] **Phase 1: Testability Refactor + First Tests** - Refactor module-level side effects and establish the pytest + respx + httpx.ASGITransport test harness with full auth and client coverage
 - [ ] **Phase 2: Structured Logging + Lifespan** - Wire structured logging (structlog, JSON/text toggle) and graceful shutdown (SearXNGClient.aclose via lifespan handler) so every downstream phase emits parseable logs from day one
 - [ ] **Phase 3: Client Hardening** - Add granular httpx timeouts, retry with bounded backoff (stamina), total-time budget, and disable follow_redirects so upstream failures are handled reliably
 - [ ] **Phase 4: Middleware Stack + Spec Compliance** - Rewrite auth as pure ASGI, add Origin validation, request logging middleware, rate limiting, /readyz deep health check, and structured auth-failure audit logging
@@ -31,7 +31,7 @@
 Plans:
 - [x] 01-01-PLAN.md -- Refactor server.py lazy init, update __main__.py, add test deps, create conftest.py
 - [x] 01-02-PLAN.md -- Fix BearerAuthMiddleware case-insensitive scheme, write auth/client/tool tests
-- [ ] 01-03-PLAN.md -- Create TEST-08 and TEST-09 skip stubs, run full suite verification
+- [x] 01-03-PLAN.md -- Create TEST-08 and TEST-09 skip stubs, run full suite verification
 **Research needed**: no
 **UI hint**: no
 
@@ -120,7 +120,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Testability Refactor + First Tests | 2/3 | In Progress | - |
+| 1. Testability Refactor + First Tests | 3/3 | Complete | 2026-04-10 |
 | 2. Structured Logging + Lifespan | 0/? | Not started | - |
 | 3. Client Hardening | 0/? | Not started | - |
 | 4. Middleware Stack + Spec Compliance | 0/? | Not started | - |
