@@ -81,11 +81,14 @@ The codebase map's `CONCERNS.md` enumerates known production gaps (no tests, no 
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| "Full SearXNG API" scoped to completing the `search` tool (not adding autocomplete/stats/image_proxy) | Owner chose the narrow option; keeps tool surface and test burden small | — Pending |
+| "Full SearXNG API" scoped to completing the `search` tool (not adding autocomplete/stats/image_proxy) | Owner chose the narrow option; keeps tool surface and test burden small. Research confirmed this is ~3 surgical changes (see `research/FEATURES.md`) | — Pending |
 | v1 will be production-ready before publishing (not "tests + CI only") | Open-source first impressions matter; owner is a Docker/Linux operator who won't want to patch known rough edges later | — Pending |
-| Bundle upstream SearXNG into the shipped `docker-compose.yml` | Zero-friction first run for new users; lets the README be a single `docker compose up` instead of prerequisite hunting | — Pending |
-| Semver via git tags, multi-arch GHCR publish (`amd64` + `arm64`) | Users can pin versions and upgrade deliberately; works on Raspberry Pi, Apple Silicon, and cloud ARM without emulation | — Pending |
+| Bundle upstream SearXNG into the shipped `docker-compose.yml` as a v1 must-have | Zero-friction first run for new users; lets the README be a single `docker compose up` instead of prerequisite hunting. Known risk cluster (SearXNG defaults break JSON + `secret_key` + limiter) — must ship a pre-configured `settings.yml` | — Pending |
+| Semver via git tags, multi-arch GHCR publish (`amd64` + `arm64`) | Users can pin versions and upgrade deliberately; works on Raspberry Pi, Apple Silicon, and cloud ARM without emulation. Use GitHub's native arm64 runners (`ubuntu-24.04-arm`, GA since Aug 2025) — NOT QEMU | — Pending |
 | Support stdio transport alongside Streamable HTTP | Broader MCP client compatibility for public users even though the owner's own deployment is HTTP-only | — Pending |
+| **Keep the name `mcp-searxng`** | Name collision with `ihor-sokoliuk/mcp-searxng` (TypeScript, Docker Hub) and an unrelated `mcp-searxng` on PyPI. GHCR path `ghcr.io/magnus919/mcp-searxng` is safe (namespaced under user). Distinguish via a prominent "Not affiliated with" note in README. Skip PyPI — distributed as a container, not a package | — Pending |
+| MCP Streamable HTTP Origin header validation MUST land in hardening | Required by the 2025-03-26 spec to prevent DNS rebinding attacks against LAN-hosted MCP servers. Current middleware does not check Origin. Non-negotiable for a bearer-authed LAN service | — Pending |
+| Rewrite the auth middleware as pure ASGI (not Starlette `BaseHTTPMiddleware`) | Starlette maintainers are deprecating `BaseHTTPMiddleware`; it has known streaming/contextvar/background-task bugs that compound with Streamable HTTP. ~30-line rewrite fixes 4 pitfall classes at once and enables cleaner Origin + case-insensitive bearer parsing | — Pending |
 | Keep Apache 2.0 | Already chosen and committed in `LICENSE.md` | ✓ Good |
 | Stick with the existing four-file package layout | Codebase map describes it as intentional and defensible; rewriting would add risk without value | ✓ Good |
 
