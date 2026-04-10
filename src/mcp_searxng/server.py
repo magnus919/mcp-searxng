@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 import secrets
 import time
 from collections import defaultdict
@@ -23,6 +24,8 @@ from .config import Settings
 from .searxng_client import SearXNGClient
 
 logger = structlog.get_logger("mcp_searxng")
+
+_LANGUAGE_RE = re.compile(r"^[a-zA-Z]{2}(-[a-zA-Z]{2,})?$|^auto$")
 
 _settings: Settings | None = None
 _client: SearXNGClient | None = None
@@ -86,8 +89,9 @@ async def search(
     engines: list[str] | None = None,
     language: str | None = None,
     pageno: int = 1,
-    time_range: Literal["day", "month", "year"] | None = None,
+    time_range: Literal["day", "week", "month", "year"] | None = None,
     safesearch: Literal[0, 1, 2] | None = None,
+    timeout_limit: float | None = None,
 ) -> dict[str, Any]:
     """Search the web via the configured SearXNG instance.
 
@@ -103,10 +107,15 @@ async def search(
     - `unresponsive_engines`: engines that failed or timed out on this
       query, as pairs of `[engine_name, reason]`.
     - `number_of_results`: approximate total across engines.
+    - `query`: the query string as interpreted by SearXNG (after expansion).
 
     Args:
-        query: The search query string. Supports SearXNG operators like
-            `site:github.com foo` or `!bang` engine shortcuts.
+        query: The search query string. Supports SearXNG inline syntax:
+            `!bang` redirects to an engine (e.g. `!ddg python`),
+            `!!bang` same but opens in new tab,
+            `:lang` overrides language (e.g. `python :fr`),
+            `<N` limits results per engine (e.g. `python <3`).
+            Also supports operators like `site:github.com foo`.
         categories: Restrict to one or more categories. Omit to use the
             instance's default categories.
         engines: Query only these engines (e.g. `["duckduckgo", "bing"]`).
@@ -114,10 +123,22 @@ async def search(
             configured.
         language: Language/locale code such as `en`, `en-US`, or `auto`.
         pageno: 1-indexed page number for pagination.
-        time_range: Restrict to results from the past `day`, `month`, or
-            `year`. Not every engine honors this.
+        time_range: Restrict to results from the past `day`, `week`,
+            `month`, or `year`. Not every engine honors this.
         safesearch: Filter level. `0` = off, `1` = moderate, `2` = strict.
+        timeout_limit: Maximum time in seconds that SearXNG should wait
+            for engines to respond. Advisory -- SearXNG may still return
+            partial results if some engines are slower.
     """
+    # --- Input validation (before any upstream call) ---
+    max_len = get_settings().query_max_length
+    if len(query) > max_len:
+        raise ValueError(f"Query length {len(query)} exceeds maximum allowed length of {max_len}")
+    if language is not None and not _LANGUAGE_RE.match(language):
+        raise ValueError(
+            f"Invalid language code '{language}': expected a pattern like 'en', 'en-US', or 'auto'"
+        )
+
     logger.info(
         "search",
         query_len=len(query),
@@ -137,6 +158,7 @@ async def search(
             pageno=pageno,
             time_range=time_range,
             safesearch=safesearch,
+            timeout_limit=timeout_limit,
         ),
         timeout=budget,
     )

@@ -105,6 +105,13 @@ class Settings(BaseSettings):
             "with the real client IP. Empty string disables proxy header processing."
         ),
     )
+    query_max_length: int = Field(
+        default=2048,
+        description=(
+            "Maximum allowed length for search query strings. "
+            "Queries exceeding this limit are rejected before reaching upstream."
+        ),
+    )
 
     # --- Logging -------------------------------------------------------------
     log_level: str = Field(
