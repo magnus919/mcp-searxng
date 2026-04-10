@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+import sys
+from typing import TYPE_CHECKING, TextIO
 
 import structlog
 
@@ -17,7 +18,7 @@ def _drop_color_message_key(_logger: logging.Logger, _method: str, event_dict: d
     return event_dict
 
 
-def configure_logging(settings: Settings) -> None:
+def configure_logging(settings: Settings, *, stream: TextIO | None = None) -> None:
     """Configure structlog with ProcessorFormatter for unified structured logging.
 
     All loggers (application, uvicorn, httpx, mcp SDK) are routed through
@@ -25,6 +26,9 @@ def configure_logging(settings: Settings) -> None:
 
     Args:
         settings: Application settings (uses log_level and log_format).
+        stream: Output stream for the log handler. Defaults to ``sys.stderr``
+            (the stdlib StreamHandler default). Pass ``sys.stderr`` explicitly
+            in stdio mode to make the intent clear.
     """
     shared_processors: list[structlog.types.Processor] = [
         structlog.contextvars.merge_contextvars,
@@ -62,7 +66,7 @@ def configure_logging(settings: Settings) -> None:
         ],
     )
 
-    handler = logging.StreamHandler()
+    handler = logging.StreamHandler(stream=stream or sys.stderr)
     handler.setFormatter(formatter)
 
     root = logging.getLogger()
