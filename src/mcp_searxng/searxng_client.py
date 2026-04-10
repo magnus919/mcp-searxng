@@ -5,8 +5,23 @@ from __future__ import annotations
 from typing import Any
 
 import httpx
+import stamina
 
 from .config import Settings
+
+
+def _is_retryable(exc: Exception) -> bool:
+    """Return True for transient errors that should be retried.
+
+    Retries: ConnectError, ReadTimeout, RemoteProtocolError, and
+    HTTPStatusError where the upstream returned 502, 503, or 504.
+    Never retries 4xx.
+    """
+    if isinstance(exc, (httpx.ConnectError, httpx.ReadTimeout, httpx.RemoteProtocolError)):
+        return True
+    if isinstance(exc, httpx.HTTPStatusError):
+        return exc.response.status_code in {502, 503, 504}
+    return False
 
 
 class SearXNGClient:
@@ -16,6 +31,10 @@ class SearXNGClient:
     `format=json` on every search call and converts list parameters
     (`categories`, `engines`, etc.) into the comma-separated strings
     that SearXNG expects.
+
+    Transient errors (ConnectError, ReadTimeout, RemoteProtocolError,
+    502/503/504) are retried with exponential backoff via stamina.
+    4xx errors fail immediately.
     """
 
     def __init__(self, settings: Settings) -> None:
@@ -28,11 +47,29 @@ class SearXNGClient:
 
         self._client = httpx.AsyncClient(
             base_url=settings.searxng_base_url.rstrip("/"),
-            timeout=settings.searxng_timeout,
+            timeout=httpx.Timeout(
+                connect=settings.searxng_connect_timeout,
+                read=settings.searxng_read_timeout,
+                write=settings.searxng_write_timeout,
+                pool=settings.searxng_pool_timeout,
+            ),
             headers={"User-Agent": settings.searxng_user_agent},
             auth=auth,
-            follow_redirects=True,
+            follow_redirects=False,
         )
+        self._max_retries = settings.searxng_max_retries
+
+    async def _get_with_retry(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
+        """GET with retry for transient errors. 4xx fails immediately."""
+        async for attempt in stamina.retry_context(
+            on=_is_retryable,
+            attempts=self._max_retries,
+            timeout=None,
+        ):
+            with attempt:
+                response = await self._client.get(path, params=params or None)
+                response.raise_for_status()
+                return response.json()
 
     async def search(self, **params: Any) -> dict[str, Any]:
         """Call SearXNG `/search` and return the parsed JSON body.
@@ -40,6 +77,10 @@ class SearXNGClient:
         `None` values are dropped before sending so unset optional
         arguments don't become empty query parameters. List values are
         joined with commas. `format` is always `json`.
+
+        Transient errors (ConnectError, ReadTimeout, RemoteProtocolError,
+        502/503/504) are retried with exponential backoff. 4xx errors
+        fail immediately.
         """
         clean: dict[str, Any] = {}
         for key, value in params.items():
@@ -51,19 +92,17 @@ class SearXNGClient:
                 clean[key] = value
         clean["format"] = "json"
 
-        response = await self._client.get("/search", params=clean)
-        response.raise_for_status()
-        return response.json()
+        return await self._get_with_retry("/search", clean)
 
     async def config(self) -> dict[str, Any]:
         """Call SearXNG `/config` and return the parsed JSON body.
 
         The response describes the engines, categories, and defaults
         configured on this specific SearXNG instance.
+
+        Transient errors are retried with exponential backoff.
         """
-        response = await self._client.get("/config")
-        response.raise_for_status()
-        return response.json()
+        return await self._get_with_retry("/config", {})
 
     async def aclose(self) -> None:
         """Close the underlying HTTP client."""

@@ -35,9 +35,36 @@ class Settings(BaseSettings):
         default="mcp-searxng/0.1",
         description="User-Agent header sent on upstream requests.",
     )
-    searxng_timeout: float = Field(
+    searxng_connect_timeout: float = Field(
+        default=5.0,
+        description="Timeout in seconds for establishing a connection to upstream SearXNG.",
+    )
+    searxng_read_timeout: float = Field(
+        default=15.0,
+        description="Timeout in seconds for reading a response from upstream SearXNG.",
+    )
+    searxng_write_timeout: float = Field(
+        default=5.0,
+        description="Timeout in seconds for sending a request to upstream SearXNG.",
+    )
+    searxng_pool_timeout: float = Field(
+        default=5.0,
+        description="Timeout in seconds for acquiring a connection from the pool.",
+    )
+    searxng_max_retries: int = Field(
+        default=3,
+        description=(
+            "Maximum retry attempts for transient upstream errors "
+            "(ConnectError, ReadTimeout, 502/503/504). 4xx errors are never retried."
+        ),
+    )
+    searxng_total_budget: float = Field(
         default=30.0,
-        description="Upstream HTTP timeout in seconds.",
+        description=(
+            "Total wall-time budget in seconds for a single tool call, "
+            "including all retries. Prevents retry storms from exceeding "
+            "the MCP client's own timeout."
+        ),
     )
 
     # --- MCP server ----------------------------------------------------------

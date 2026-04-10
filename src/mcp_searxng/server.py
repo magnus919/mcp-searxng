@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import secrets
 from collections.abc import AsyncIterator
@@ -123,14 +124,18 @@ async def search(
         pageno=pageno,
     )
     logger.debug("search", query=query)
-    return await get_client().search(
-        q=query,
-        categories=categories,
-        engines=engines,
-        language=language,
-        pageno=pageno,
-        time_range=time_range,
-        safesearch=safesearch,
+    budget = get_settings().searxng_total_budget
+    return await asyncio.wait_for(
+        get_client().search(
+            q=query,
+            categories=categories,
+            engines=engines,
+            language=language,
+            pageno=pageno,
+            time_range=time_range,
+            safesearch=safesearch,
+        ),
+        timeout=budget,
     )
 
 
@@ -151,7 +156,11 @@ async def list_engines() -> dict[str, Any]:
     categories this specific SearXNG instance supports, so you can pass
     valid values to `search`'s `engines` or `categories` arguments.
     """
-    return await get_client().config()
+    budget = get_settings().searxng_total_budget
+    return await asyncio.wait_for(
+        get_client().config(),
+        timeout=budget,
+    )
 
 
 class BearerAuthMiddleware(BaseHTTPMiddleware):

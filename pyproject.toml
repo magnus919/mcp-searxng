@@ -23,6 +23,7 @@ dependencies = [
     "starlette>=0.37",
     "uvicorn>=0.30",
     "structlog>=25.4",
+    "stamina>=25.2",
 ]
 
 [project.optional-dependencies]
