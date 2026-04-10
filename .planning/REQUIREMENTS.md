@@ -44,18 +44,18 @@ Grouped by category. Every requirement is testable and atomic. "User" here is du
 - [ ] **REL-01**: `SearXNGClient` uses `httpx.Timeout(connect=5, read=15, write=5, pool=5)` (granular) instead of a single flat timeout. Each dimension is configurable via env vars.
 - [ ] **REL-02**: `SearXNGClient.search()` / `.config()` / `.probe()` retry on `ConnectError`, `ReadTimeout`, `RemoteProtocolError`, and upstream 502/503/504 with bounded exponential backoff + jitter (via `stamina`). The retry policy **never** retries 4xx.
 - [ ] **REL-03**: Every tool invocation is wrapped in a total-time budget (`SEARXNG_TOTAL_BUDGET`, default 30s) via `asyncio.wait_for(...)` so cumulative retry + upstream wall time stays below the MCP client's tool-call timeout.
-- [ ] **REL-04**: `SearXNGClient.aclose()` is invoked on graceful shutdown via a lifespan handler shared by the HTTP and stdio transports. The approach composes cleanly with FastMCP's hardcoded session-manager lifespan (or uses the uvicorn-server-level fallback if SDK bug #1300 manifests on the pinned version).
+- [x] **REL-04**: `SearXNGClient.aclose()` is invoked on graceful shutdown via a lifespan handler shared by the HTTP and stdio transports. The approach composes cleanly with FastMCP's hardcoded session-manager lifespan (or uses the uvicorn-server-level fallback if SDK bug #1300 manifests on the pinned version).
 - [ ] **REL-05**: A `/readyz` endpoint exists that performs a deep upstream reachability check via `SearXNGClient.probe()` with its own short timeout (not sharing the `SEARXNG_TOTAL_BUDGET`). It returns 200 when upstream is reachable, 503 otherwise.
 - [ ] **REL-06**: `/readyz` is **authenticated** (not bypassed). Rationale: it performs real upstream work and would be a DoS amplifier if unauthenticated. `/healthz` remains shallow and unauthenticated for orchestrator liveness probes.
-- [ ] **REL-07**: The `mcp[cli]` dependency is pinned to a tested version range with both a floor and an upper bound (e.g., `mcp[cli]>=1.2.0,<2.0.0`), verified by TEST-09.
+- [x] **REL-07**: The `mcp[cli]` dependency is pinned to a tested version range with both a floor and an upper bound (e.g., `mcp[cli]>=1.2.0,<2.0.0`), verified by TEST-09.
 
 ### OBS — Observability
 
-- [ ] **OBS-01**: Logging is structured via `structlog`, with both JSON and console output formats selectable via `LOG_FORMAT=json|text`. JSON is the container default; console is the developer default.
+- [x] **OBS-01**: Logging is structured via `structlog`, with both JSON and console output formats selectable via `LOG_FORMAT=json|text`. JSON is the container default; console is the developer default.
 - [ ] **OBS-02**: Every request emits a structured access-log entry with `method`, `path`, `client_ip`, `status`, `duration_ms`, and `tool_name` (when the request targets a tool). Emitted by a pure-ASGI `RequestLogMiddleware` that sees the final response status even for 401 / 403 / 429 rejections.
-- [ ] **OBS-03**: The raw query string is logged at `DEBUG` only. At `INFO`, the search handler logs `query_len=N query_sha1=…` instead, so production operators can correlate requests without exposing user queries.
-- [ ] **OBS-04**: uvicorn access logs, httpx logs, `mcp` SDK logs, and application logs all route through a single `ProcessorFormatter` so every log line has the same schema.
-- [ ] **OBS-05**: The latent `basicConfig` call in `__main__.py` is replaced with an explicit `configure_logging(settings)` helper invoked before `build_app()`. `uvicorn.run(..., log_config=None)` is used so uvicorn's default dictConfig does not clobber the structlog handlers.
+- [x] **OBS-03**: The raw query string is logged at `DEBUG` only. At `INFO`, the search handler logs `query_len=N query_sha1=…` instead, so production operators can correlate requests without exposing user queries.
+- [x] **OBS-04**: uvicorn access logs, httpx logs, `mcp` SDK logs, and application logs all route through a single `ProcessorFormatter` so every log line has the same schema.
+- [x] **OBS-05**: The latent `basicConfig` call in `__main__.py` is replaced with an explicit `configure_logging(settings)` helper invoked before `build_app()`. `uvicorn.run(..., log_config=None)` is used so uvicorn's default dictConfig does not clobber the structlog handlers.
 
 ### TRANS — Transports
 
@@ -182,15 +182,15 @@ Populated by roadmapper during roadmap creation. Each requirement maps to exactl
 | REL-01 | Phase 3 | Pending |
 | REL-02 | Phase 3 | Pending |
 | REL-03 | Phase 3 | Pending |
-| REL-04 | Phase 2 | Pending |
+| REL-04 | Phase 2 | Done (02-01) |
 | REL-05 | Phase 4 | Pending |
 | REL-06 | Phase 4 | Pending |
-| REL-07 | Phase 2 | Pending |
-| OBS-01 | Phase 2 | Pending |
+| REL-07 | Phase 2 | Done (02-01) |
+| OBS-01 | Phase 2 | Done (02-01) |
 | OBS-02 | Phase 4 | Pending |
-| OBS-03 | Phase 2 | Pending |
-| OBS-04 | Phase 2 | Pending |
-| OBS-05 | Phase 2 | Pending |
+| OBS-03 | Phase 2 | Done (02-01) |
+| OBS-04 | Phase 2 | Done (02-01) |
+| OBS-05 | Phase 2 | Done (02-01) |
 | TRANS-01 | Phase 5 | Pending |
 | TRANS-02 | Phase 5 | Pending |
 | TRANS-03 | Phase 5 | Pending |

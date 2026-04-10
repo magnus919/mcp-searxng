@@ -31,23 +31,24 @@ progress:
 
 **Milestone:** v1
 **Phase:** 2 (Structured Logging + Lifespan)
-**Plan:** 0 of ? (not yet planned)
-**Status:** Phase 1 complete, Phase 2 not started
+**Plan:** 1 of 2 complete
+**Status:** Executing Phase 2
 
 ```
 Phase: [X][ ][ ][ ][ ][ ][ ] 1/7
-Plan:  [X][X][X] 3/3
+Plan:  [X][ ] 1/2
 ```
 
 ## Performance Metrics
 
 | Metric | Value |
 |--------|-------|
-| Plans completed | 3 |
+| Plans completed | 4 |
 | Plans failed | 0 |
 | Phases completed | 1/7 |
 | Requirements delivered | 9/63 |
 | Research phases needed | 3 (Phases 2, 4, 6) |
+| 02-01 duration | 2m 56s |
 
 ## Accumulated Context
 
@@ -62,6 +63,9 @@ Plan:  [X][X][X] 3/3
 - Used raise_app_exceptions=False on ASGITransport for auth-pass tests (MCP session manager not initialized in test)
 - SearXNGClient created inside each @respx.mock test function so respx intercepts the httpx transport
 - Tool guardrail tests use inspect.signature (FastMCP silently strips extra params)
+- structlog ProcessorFormatter unifies all loggers (app, uvicorn, httpx) through one renderer
+- Composed lifespan: _lifespan_cm outer, FastMCP session manager inner (httpx stays alive during MCP teardown)
+- Query privacy: SHA1 prefix (12 chars) + length at INFO; raw query only at DEBUG
 
 ### Key Technical Constraints
 
@@ -87,10 +91,10 @@ Plan:  [X][X][X] 3/3
 
 ## Session Continuity
 
-**Last session:** 2026-04-10T16:28:00Z
-**What happened:** Executed Plan 01-03: created TEST-08 and TEST-09 skip stubs in tests/test_stubs.py, verified full suite (20 passed, 9 skipped, 0 failures). Phase 1 is complete -- all 9 TEST requirements addressed (7 active, 2 skip stubs).
-**Next step:** Begin Phase 2 (Structured Logging + Lifespan) -- requires research on SDK bug #1300 lifespan behavior before planning
+**Last session:** 2026-04-10T16:55:01Z
+**What happened:** Executed Plan 02-01: added structlog dependency, LOG_FORMAT config field, logging.py module with ProcessorFormatter, composed ASGI lifespan for graceful httpx shutdown, query privacy logging (SHA1 at INFO, raw at DEBUG), and wired configure_logging in __main__.py. All 20 tests pass, 9 skipped.
+**Next step:** Execute Plan 02-02 (structured logging tests)
 **Open threads:** None
 
 ---
-*Last updated: 2026-04-10 after 01-03 execution (Phase 1 complete)*
+*Last updated: 2026-04-10 after 02-01 execution*
