@@ -30,7 +30,7 @@
 **Plans:** 3 plans
 Plans:
 - [x] 01-01-PLAN.md -- Refactor server.py lazy init, update __main__.py, add test deps, create conftest.py
-- [ ] 01-02-PLAN.md -- Fix BearerAuthMiddleware case-insensitive scheme, write auth/client/tool tests
+- [x] 01-02-PLAN.md -- Fix BearerAuthMiddleware case-insensitive scheme, write auth/client/tool tests
 - [ ] 01-03-PLAN.md -- Create TEST-08 and TEST-09 skip stubs, run full suite verification
 **Research needed**: no
 **UI hint**: no
@@ -120,7 +120,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Testability Refactor + First Tests | 1/3 | In Progress | - |
+| 1. Testability Refactor + First Tests | 2/3 | In Progress | - |
 | 2. Structured Logging + Lifespan | 0/? | Not started | - |
 | 3. Client Hardening | 0/? | Not started | - |
 | 4. Middleware Stack + Spec Compliance | 0/? | Not started | - |

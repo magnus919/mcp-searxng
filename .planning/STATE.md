@@ -8,8 +8,8 @@ progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
-  percent: 33
+  completed_plans: 2
+  percent: 67
 ---
 
 # State: mcp-searxng
@@ -31,19 +31,19 @@ progress:
 
 **Milestone:** v1
 **Phase:** 1 (Testability Refactor + First Tests)
-**Plan:** 2 of 3
+**Plan:** 3 of 3
 **Status:** Executing
 
 ```
 Phase: [1][ ][ ][ ][ ][ ][ ] 1/7
-Plan:  [X][ ][ ] 1/3
+Plan:  [X][X][ ] 2/3
 ```
 
 ## Performance Metrics
 
 | Metric | Value |
 |--------|-------|
-| Plans completed | 1 |
+| Plans completed | 2 |
 | Plans failed | 0 |
 | Phases completed | 0/7 |
 | Requirements delivered | 0/63 |
@@ -59,6 +59,9 @@ Plan:  [X][ ][ ] 1/3
 - Pure-ASGI middleware rewrite (no BaseHTTPMiddleware)
 - Native arm64 GitHub runners (not QEMU) for multi-arch builds
 - Features work (SEARCH-01..03) folded into input hardening phase, not standalone
+- Used raise_app_exceptions=False on ASGITransport for auth-pass tests (MCP session manager not initialized in test)
+- SearXNGClient created inside each @respx.mock test function so respx intercepts the httpx transport
+- Tool guardrail tests use inspect.signature (FastMCP silently strips extra params)
 
 ### Key Technical Constraints
 
@@ -84,10 +87,10 @@ Plan:  [X][ ][ ] 1/3
 
 ## Session Continuity
 
-**Last session:** 2026-04-10T16:18:00Z
-**What happened:** Executed Plan 01-01: refactored server.py lazy init (get_settings/get_client), updated __main__.py, added pytest/pytest-asyncio/respx dev deps, created conftest.py with shared fixtures, smoke test passes.
-**Next step:** Execute Plan 01-02 (auth middleware tests, client tests, tool handler tests)
+**Last session:** 2026-04-10T16:24:00Z
+**What happened:** Executed Plan 01-02: fixed BearerAuthMiddleware case-insensitive Bearer scheme, wrote 10 auth middleware tests, 7 SearXNGClient tests + 7 skip stubs, 2 tool guardrail tests. Full suite: 20 passed, 7 skipped.
+**Next step:** Execute Plan 01-03 (TEST-08 and TEST-09 skip stubs, full suite verification)
 **Open threads:** None
 
 ---
-*Last updated: 2026-04-10 after 01-01 execution*
+*Last updated: 2026-04-10 after 01-02 execution*

@@ -19,10 +19,10 @@ Grouped by category. Every requirement is testable and atomic. "User" here is du
 - [x] **TEST-01**: A `tests/` directory exists with `pytest`, `pytest-asyncio` (auto mode, function-scoped event loops), and `respx` installed and runnable via `uv run pytest`.
 - [x] **TEST-02**: Tests exercise the full ASGI app in-process via `httpx.ASGITransport(app=build_app())` — zero live network, zero bound ports, zero live upstream SearXNG dependency.
 - [x] **TEST-03**: The module-level `client = SearXNGClient(settings)` pattern is refactored so each test can construct a fresh `SearXNGClient` against its own event loop without triggering `RuntimeError: Event loop is closed`.
-- [ ] **TEST-04**: Auth middleware tests cover: missing `Authorization` → 401; wrong token → 401; correct token → pass; `/healthz` → unauthenticated bypass; `Bearer`/`bearer`/`BEARER` scheme variants → all accepted; `Basic xxx` scheme → 401.
-- [ ] **TEST-05**: `SearXNGClient.search()` tests cover: happy path; 2×503 then 200 → retry succeeds; 3×503 → raises; 4xx → never retried; `ConnectError` → retry; request duration > total budget → raises `TimeoutError` in ~budget seconds (all via `respx`).
-- [ ] **TEST-06**: `SearXNGClient.config()` and `SearXNGClient.probe()` have equivalent happy/failure coverage.
-- [ ] **TEST-07**: Negative-scope guardrail tests assert that `enabled_plugins`, `autocomplete`, `image_proxy`, and `theme` are **not** accepted parameters on the `search` tool.
+- [x] **TEST-04**: Auth middleware tests cover: missing `Authorization` → 401; wrong token → 401; correct token → pass; `/healthz` → unauthenticated bypass; `Bearer`/`bearer`/`BEARER` scheme variants → all accepted; `Basic xxx` scheme → 401.
+- [x] **TEST-05**: `SearXNGClient.search()` tests cover: happy path; 2×503 then 200 → retry succeeds; 3×503 → raises; 4xx → never retried; `ConnectError` → retry; request duration > total budget → raises `TimeoutError` in ~budget seconds (all via `respx`).
+- [x] **TEST-06**: `SearXNGClient.config()` and `SearXNGClient.probe()` have equivalent happy/failure coverage.
+- [x] **TEST-07**: Negative-scope guardrail tests assert that `enabled_plugins`, `autocomplete`, `image_proxy`, and `theme` are **not** accepted parameters on the `search` tool.
 - [ ] **TEST-08**: A subprocess-based test invokes `python -m mcp_searxng --stdio` and asserts that stdout contains only well-framed JSON-RPC messages (no log pollution, no warnings, no tracebacks on stdout).
 - [ ] **TEST-09**: A test asserts the `SearXNGClient.aclose()` lifespan hook fires on shutdown (guards against SDK bug #1300 regression on version upgrades).
 
@@ -163,10 +163,10 @@ Populated by roadmapper during roadmap creation. Each requirement maps to exactl
 | TEST-01 | Phase 1 | Pending |
 | TEST-02 | Phase 1 | Pending |
 | TEST-03 | Phase 1 | Pending |
-| TEST-04 | Phase 1 | Pending |
-| TEST-05 | Phase 1 | Pending |
-| TEST-06 | Phase 1 | Pending |
-| TEST-07 | Phase 1 | Pending |
+| TEST-04 | Phase 1 | Complete |
+| TEST-05 | Phase 1 | Complete |
+| TEST-06 | Phase 1 | Complete |
+| TEST-07 | Phase 1 | Complete |
 | TEST-08 | Phase 1 | Pending |
 | TEST-09 | Phase 1 | Pending |
 | SEC-01 | Phase 4 | Pending |
