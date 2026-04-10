@@ -79,7 +79,7 @@ Plans:
   5. Failed authentication attempts emit a structured `warning`-level log entry with `client_ip` and a classification (`missing`, `malformed`, `wrong_token`, `origin_mismatch`) but never any token material
 **Plans:** 2 plans
 Plans:
-- [ ] 04-01-PLAN.md -- Config fields, SearXNGClient.probe(), pure ASGI middleware rewrite (BearerAuth, Origin, RateLimit, RequestLog), /readyz route, updated build_app() and __main__.py
+- [x] 04-01-PLAN.md -- Config fields, SearXNGClient.probe(), pure ASGI middleware rewrite (BearerAuth, Origin, RateLimit, RequestLog), /readyz route, updated build_app() and __main__.py
 - [ ] 04-02-PLAN.md -- Comprehensive tests: config defaults, probe(), auth audit logs, origin validation, rate limiting, request logging, /readyz, full suite verification
 **Research needed**: yes (pure-ASGI middleware pattern must be verified against the pinned Starlette version to confirm scope["type"]=="lifespan" pass-through does not interfere with FastMCP session manager; slowapi + FastMCP routing integration is MEDIUM confidence -- spike before committing, hand-rolled bucket is fallback)
 **UI hint**: no
@@ -132,7 +132,7 @@ Plans:
 | 1. Testability Refactor + First Tests | 3/3 | Complete | 2026-04-10 |
 | 2. Structured Logging + Lifespan | 2/2 | Complete | 2026-04-10 |
 | 3. Client Hardening | 2/2 | Complete | 2026-04-10 |
-| 4. Middleware Stack + Spec Compliance | 0/2 | Not started | - |
+| 4. Middleware Stack + Spec Compliance | 1/2 | In progress | - |
 | 5. Search Tool Completion + Input Hardening + stdio | 0/? | Not started | - |
 | 6. Distribution | 0/? | Not started | - |
 | 7. CI, Documentation, and Release | 0/? | Not started | - |

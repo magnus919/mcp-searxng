@@ -28,16 +28,16 @@ Grouped by category. Every requirement is testable and atomic. "User" here is du
 
 ### SEC — Security hardening
 
-- [ ] **SEC-01**: `BearerAuthMiddleware` is rewritten as pure ASGI middleware (`async def __call__(self, scope, receive, send)`) — no `starlette.middleware.base.BaseHTTPMiddleware`.
-- [ ] **SEC-02**: Bearer scheme parsing is case-insensitive (`Bearer`, `bearer`, `BEARER` all accepted). Only the token portion is compared via `secrets.compare_digest`, never the whole header.
-- [ ] **SEC-03**: The server validates the `Origin` header against an `MCP_ALLOWED_ORIGINS` env var (comma-separated list or `*`). Requests with a mismatching `Origin` return 403. Requests with no `Origin` header are allowed (non-browser MCP clients).
-- [ ] **SEC-04**: `MCP_HOST` defaults to `127.0.0.1` in `Settings`. Docker Compose explicitly overrides to `0.0.0.0` via `.env`.
-- [ ] **SEC-05**: Per-IP rate limiting is applied to the MCP endpoint. `/healthz` and `/readyz` bypass the limiter. Default: `RATE_LIMIT_PER_MINUTE=60`, configurable via env.
-- [ ] **SEC-06**: Failed authentication attempts emit a structured `warning`-level log entry containing `client_ip` and a failure classification (`missing`, `malformed`, `wrong_token`, `origin_mismatch`). The presented token is **never** logged (not even a prefix).
+- [x] **SEC-01**: `BearerAuthMiddleware` is rewritten as pure ASGI middleware (`async def __call__(self, scope, receive, send)`) — no `starlette.middleware.base.BaseHTTPMiddleware`.
+- [x] **SEC-02**: Bearer scheme parsing is case-insensitive (`Bearer`, `bearer`, `BEARER` all accepted). Only the token portion is compared via `secrets.compare_digest`, never the whole header.
+- [x] **SEC-03**: The server validates the `Origin` header against an `MCP_ALLOWED_ORIGINS` env var (comma-separated list or `*`). Requests with a mismatching `Origin` return 403. Requests with no `Origin` header are allowed (non-browser MCP clients).
+- [x] **SEC-04**: `MCP_HOST` defaults to `127.0.0.1` in `Settings`. Docker Compose explicitly overrides to `0.0.0.0` via `.env`.
+- [x] **SEC-05**: Per-IP rate limiting is applied to the MCP endpoint. `/healthz` and `/readyz` bypass the limiter. Default: `RATE_LIMIT_PER_MINUTE=60`, configurable via env.
+- [x] **SEC-06**: Failed authentication attempts emit a structured `warning`-level log entry containing `client_ip` and a failure classification (`missing`, `malformed`, `wrong_token`, `origin_mismatch`). The presented token is **never** logged (not even a prefix).
 - [ ] **SEC-07**: The `search` tool's `query` parameter is capped at a configurable maximum length (default: 2048 chars). Over-cap queries are rejected with a clear error before any upstream call.
 - [ ] **SEC-08**: `SearXNGClient`'s `httpx.AsyncClient` is configured with `follow_redirects=False` to prevent cross-host credential leakage on basic-auth upstreams.
 - [ ] **SEC-09**: The `search` tool's `language` parameter is validated against a regex pattern (or kept free-form and documented as "best effort" — choose one explicitly).
-- [ ] **SEC-10**: `X-Forwarded-For` is honored only when `MCP_FORWARDED_ALLOW_IPS` is explicitly set (defaults to empty); `uvicorn.run(..., proxy_headers=..., forwarded_allow_ips=...)` is wired accordingly so rate limiting keys on the real client IP behind a reverse proxy.
+- [x] **SEC-10**: `X-Forwarded-For` is honored only when `MCP_FORWARDED_ALLOW_IPS` is explicitly set (defaults to empty); `uvicorn.run(..., proxy_headers=..., forwarded_allow_ips=...)` is wired accordingly so rate limiting keys on the real client IP behind a reverse proxy.
 
 ### REL — Reliability
 
@@ -45,14 +45,14 @@ Grouped by category. Every requirement is testable and atomic. "User" here is du
 - [ ] **REL-02**: `SearXNGClient.search()` / `.config()` / `.probe()` retry on `ConnectError`, `ReadTimeout`, `RemoteProtocolError`, and upstream 502/503/504 with bounded exponential backoff + jitter (via `stamina`). The retry policy **never** retries 4xx.
 - [ ] **REL-03**: Every tool invocation is wrapped in a total-time budget (`SEARXNG_TOTAL_BUDGET`, default 30s) via `asyncio.wait_for(...)` so cumulative retry + upstream wall time stays below the MCP client's tool-call timeout.
 - [x] **REL-04**: `SearXNGClient.aclose()` is invoked on graceful shutdown via a lifespan handler shared by the HTTP and stdio transports. The approach composes cleanly with FastMCP's hardcoded session-manager lifespan (or uses the uvicorn-server-level fallback if SDK bug #1300 manifests on the pinned version).
-- [ ] **REL-05**: A `/readyz` endpoint exists that performs a deep upstream reachability check via `SearXNGClient.probe()` with its own short timeout (not sharing the `SEARXNG_TOTAL_BUDGET`). It returns 200 when upstream is reachable, 503 otherwise.
-- [ ] **REL-06**: `/readyz` is **authenticated** (not bypassed). Rationale: it performs real upstream work and would be a DoS amplifier if unauthenticated. `/healthz` remains shallow and unauthenticated for orchestrator liveness probes.
+- [x] **REL-05**: A `/readyz` endpoint exists that performs a deep upstream reachability check via `SearXNGClient.probe()` with its own short timeout (not sharing the `SEARXNG_TOTAL_BUDGET`). It returns 200 when upstream is reachable, 503 otherwise.
+- [x] **REL-06**: `/readyz` is **authenticated** (not bypassed). Rationale: it performs real upstream work and would be a DoS amplifier if unauthenticated. `/healthz` remains shallow and unauthenticated for orchestrator liveness probes.
 - [x] **REL-07**: The `mcp[cli]` dependency is pinned to a tested version range with both a floor and an upper bound (e.g., `mcp[cli]>=1.2.0,<2.0.0`), verified by TEST-09.
 
 ### OBS — Observability
 
 - [x] **OBS-01**: Logging is structured via `structlog`, with both JSON and console output formats selectable via `LOG_FORMAT=json|text`. JSON is the container default; console is the developer default.
-- [ ] **OBS-02**: Every request emits a structured access-log entry with `method`, `path`, `client_ip`, `status`, `duration_ms`, and `tool_name` (when the request targets a tool). Emitted by a pure-ASGI `RequestLogMiddleware` that sees the final response status even for 401 / 403 / 429 rejections.
+- [x] **OBS-02**: Every request emits a structured access-log entry with `method`, `path`, `client_ip`, `status`, `duration_ms`, and `tool_name` (when the request targets a tool). Emitted by a pure-ASGI `RequestLogMiddleware` that sees the final response status even for 401 / 403 / 429 rejections.
 - [x] **OBS-03**: The raw query string is logged at `DEBUG` only. At `INFO`, the search handler logs `query_len=N query_sha1=…` instead, so production operators can correlate requests without exposing user queries.
 - [x] **OBS-04**: uvicorn access logs, httpx logs, `mcp` SDK logs, and application logs all route through a single `ProcessorFormatter` so every log line has the same schema.
 - [x] **OBS-05**: The latent `basicConfig` call in `__main__.py` is replaced with an explicit `configure_logging(settings)` helper invoked before `build_app()`. `uvicorn.run(..., log_config=None)` is used so uvicorn's default dictConfig does not clobber the structlog handlers.
@@ -169,25 +169,25 @@ Populated by roadmapper during roadmap creation. Each requirement maps to exactl
 | TEST-07 | Phase 1 | Complete |
 | TEST-08 | Phase 1 | Complete |
 | TEST-09 | Phase 1 | Complete |
-| SEC-01 | Phase 4 | Pending |
-| SEC-02 | Phase 4 | Pending |
-| SEC-03 | Phase 4 | Pending |
-| SEC-04 | Phase 4 | Pending |
-| SEC-05 | Phase 4 | Pending |
-| SEC-06 | Phase 4 | Pending |
+| SEC-01 | Phase 4 | Done (04-01) |
+| SEC-02 | Phase 4 | Done (04-01) |
+| SEC-03 | Phase 4 | Done (04-01) |
+| SEC-04 | Phase 4 | Done (04-01) |
+| SEC-05 | Phase 4 | Done (04-01) |
+| SEC-06 | Phase 4 | Done (04-01) |
 | SEC-07 | Phase 5 | Pending |
 | SEC-08 | Phase 3 | Pending |
 | SEC-09 | Phase 5 | Pending |
-| SEC-10 | Phase 4 | Pending |
+| SEC-10 | Phase 4 | Done (04-01) |
 | REL-01 | Phase 3 | Pending |
 | REL-02 | Phase 3 | Pending |
 | REL-03 | Phase 3 | Pending |
 | REL-04 | Phase 2 | Done (02-01) |
-| REL-05 | Phase 4 | Pending |
-| REL-06 | Phase 4 | Pending |
+| REL-05 | Phase 4 | Done (04-01) |
+| REL-06 | Phase 4 | Done (04-01) |
 | REL-07 | Phase 2 | Done (02-01) |
 | OBS-01 | Phase 2 | Done (02-01) |
-| OBS-02 | Phase 4 | Pending |
+| OBS-02 | Phase 4 | Done (04-01) |
 | OBS-03 | Phase 2 | Done (02-01) |
 | OBS-04 | Phase 2 | Done (02-01) |
 | OBS-05 | Phase 2 | Done (02-01) |

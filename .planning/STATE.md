@@ -30,20 +30,20 @@ progress:
 ## Current Position
 
 **Milestone:** v1
-**Phase:** 4 (next)
-**Plan:** 0 of ? (not yet planned)
-**Status:** Phase 3 complete, ready for Phase 4
+**Phase:** 4
+**Plan:** 1 of 2 complete
+**Status:** Executing Phase 4 (04-01 complete, 04-02 next)
 
 ```
 Phase: [X][X][X][ ][ ][ ][ ] 3/7
-Plan:  [X][X] 2/2
+Plan:  [X][ ] 1/2
 ```
 
 ## Performance Metrics
 
 | Metric | Value |
 |--------|-------|
-| Plans completed | 7 |
+| Plans completed | 8 |
 | Plans failed | 0 |
 | Phases completed | 3/7 |
 | Requirements delivered | 19/63 |
@@ -73,6 +73,13 @@ Plan:  [X][X] 2/2
 - Total budget (asyncio.wait_for) in server.py tool functions, not client layer
 - stamina.set_testing(True) disables retries entirely — only use reset fixture, not enable-on-start
 - Replaced flat searxng_timeout with 4 granular timeout fields (connect/read/write/pool)
+- Pure ASGI middleware pattern: __call__(self, scope, receive, send) with no BaseHTTPMiddleware inheritance
+- TokenBucket rate limiter with 10K key prune threshold and 120s stale age
+- MCP_HOST default changed to 127.0.0.1 (Docker overrides via .env)
+- Middleware execution order: RequestLog -> Origin -> RateLimit -> BearerAuth -> app
+- /readyz requires authentication (REL-06), /healthz does not
+- Auth failure audit log classifies as missing/malformed/wrong_token/origin_mismatch without logging token material
+- probe() uses hardcoded 5s timeout, single-shot (no retries via stamina)
 
 ### Key Technical Constraints
 
@@ -95,10 +102,10 @@ Plan:  [X][X] 2/2
 
 ## Session Continuity
 
-**Last session:** 2026-04-10T18:30:00Z
-**What happened:** Executed Phase 3 (Client Hardening): added stamina retry with _is_retryable predicate, granular httpx.Timeout, follow_redirects=False, asyncio.wait_for total budget. Unskipped 4 retry stubs, added follow_redirects/granular timeout/total budget tests. 34 passed, 3 skipped. Phase 3 complete.
-**Next step:** Execute Phase 3
+**Last session:** 2026-04-10T21:49:21Z
+**What happened:** Executed Phase 4 Plan 01 (Middleware Stack): rewrote BearerAuthMiddleware as pure ASGI, added OriginMiddleware, RateLimitMiddleware (TokenBucket), RequestLogMiddleware, /readyz deep health check via SearXNGClient.probe(), auth audit logging with classification. Changed MCP_HOST default to 127.0.0.1. Added mcp_allowed_origins, rate_limit_per_minute, mcp_forwarded_allow_ips config fields. Wired proxy_headers in uvicorn.run(). 34 passed, 3 skipped.
+**Next step:** Execute Phase 4 Plan 02 (middleware tests)
 **Open threads:** None
 
 ---
-*Last updated: 2026-04-10 after 02-02 execution*
+*Last updated: 2026-04-10 after 04-01 execution*
