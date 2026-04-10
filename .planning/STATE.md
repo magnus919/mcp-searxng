@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v0.1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-04-10T16:28:00Z"
+last_updated: "2026-04-10T17:01:18Z"
 progress:
   total_phases: 7
-  completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  completed_phases: 2
+  total_plans: 5
+  completed_plans: 5
   percent: 100
 ---
 
@@ -30,13 +30,13 @@ progress:
 ## Current Position
 
 **Milestone:** v1
-**Phase:** 2 (Structured Logging + Lifespan)
-**Plan:** 1 of 2 complete
-**Status:** Executing Phase 2
+**Phase:** 3 (next)
+**Plan:** 2 of 2 complete (Phase 2 done)
+**Status:** Phase 2 complete, ready for Phase 3
 
 ```
-Phase: [X][ ][ ][ ][ ][ ][ ] 1/7
-Plan:  [X][ ] 1/2
+Phase: [X][X][ ][ ][ ][ ][ ] 2/7
+Plan:  [X][X] 2/2
 ```
 
 ## Performance Metrics
@@ -49,6 +49,7 @@ Plan:  [X][ ] 1/2
 | Requirements delivered | 9/63 |
 | Research phases needed | 3 (Phases 2, 4, 6) |
 | 02-01 duration | 2m 56s |
+| 02-02 duration | 2m 1s |
 
 ## Accumulated Context
 
@@ -66,6 +67,9 @@ Plan:  [X][ ] 1/2
 - structlog ProcessorFormatter unifies all loggers (app, uvicorn, httpx) through one renderer
 - Composed lifespan: _lifespan_cm outer, FastMCP session manager inner (httpx stays alive during MCP teardown)
 - Query privacy: SHA1 prefix (12 chars) + length at INFO; raw query only at DEBUG
+- structlog reset_defaults() autouse fixture prevents cached-logger leakage between tests
+- TEST-09 uses raw ASGI lifespan protocol (scope/receive/send) to verify aclose() without httpx transport
+- Added pytest-timeout dev dependency for test timeout enforcement
 
 ### Key Technical Constraints
 
@@ -91,10 +95,10 @@ Plan:  [X][ ] 1/2
 
 ## Session Continuity
 
-**Last session:** 2026-04-10T16:55:01Z
-**What happened:** Executed Plan 02-01: added structlog dependency, LOG_FORMAT config field, logging.py module with ProcessorFormatter, composed ASGI lifespan for graceful httpx shutdown, query privacy logging (SHA1 at INFO, raw at DEBUG), and wired configure_logging in __main__.py. All 20 tests pass, 9 skipped.
-**Next step:** Execute Plan 02-02 (structured logging tests)
+**Last session:** 2026-04-10T17:01:18Z
+**What happened:** Executed Plan 02-02: unskipped TEST-09 (lifespan aclose verification), created 6 structured logging tests (JSON/text format, query privacy, stdlib routing, version pin), added structlog reset autouse fixture and pytest-timeout dev dependency. All 27 tests pass, 8 skipped. Phase 2 complete.
+**Next step:** Execute Phase 3
 **Open threads:** None
 
 ---
-*Last updated: 2026-04-10 after 02-01 execution*
+*Last updated: 2026-04-10 after 02-02 execution*
