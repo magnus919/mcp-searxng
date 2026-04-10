@@ -44,7 +44,10 @@ Plans:
   2. At `INFO` level, the search handler logs `query_len=N query_sha1=...` instead of the raw query string; the raw query appears only at `DEBUG`
   3. On SIGTERM the server shuts down without httpx resource-leak warnings, and a test asserts that `SearXNGClient.aclose()` fires during the lifespan shutdown sequence
   4. The `mcp[cli]` dependency is pinned to a tested version range with both a floor and ceiling (e.g., `>=1.2.0,<2.0.0`)
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 02-01-PLAN.md -- Dependencies, config field, logging module, lifespan wiring, search privacy
+- [ ] 02-02-PLAN.md -- Lifespan and structured logging tests, full suite verification
 **Research needed**: yes (SDK bug #1300 -- verify lifespan-on-startup behavior against the pinned mcp version before committing to the router.lifespan_context mutation path; document fallback to uvicorn-level shutdown)
 **UI hint**: no
 
@@ -121,7 +124,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Testability Refactor + First Tests | 3/3 | Complete | 2026-04-10 |
-| 2. Structured Logging + Lifespan | 0/? | Not started | - |
+| 2. Structured Logging + Lifespan | 0/2 | Planned | - |
 | 3. Client Hardening | 0/? | Not started | - |
 | 4. Middleware Stack + Spec Compliance | 0/? | Not started | - |
 | 5. Search Tool Completion + Input Hardening + stdio | 0/? | Not started | - |
