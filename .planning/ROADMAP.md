@@ -110,7 +110,9 @@ Plans:
   3. `uv.lock` is committed, the Dockerfile pins the base image by digest (`python:3.12-slim-bookworm@sha256:<digest>`), uses `uv sync --frozen --no-dev --compile-bytecode`, and a `.dockerignore` excludes `.env`, `.planning/`, `tests/`, `.git/`, and other non-runtime files
   4. The container runs as the non-root `mcp` user (UID 1001) after all build changes, and `docker-compose.override.yml.example` documents how to swap the bundled SearXNG for an external instance
   5. The MCP server's healthcheck in `docker-compose.yml` probes `/readyz` with the bearer token injected from `MCP_API_KEY`
-**Plans**: TBD
+**Plans:** 1 plan
+Plans:
+- [ ] 06-01-PLAN.md -- Distribution files: Dockerfile hardening, docker-compose.yml with bundled SearXNG, searxng/settings.yml, .dockerignore, override example, .env.example update, content tests
 **Research needed**: yes (verify current SearXNG Docker image defaults -- healthcheck endpoint, secret_key refusal behavior, limiter defaults, and bot-detection User-Agent classification -- against the pinned image digest at execution time)
 **UI hint**: no
 
@@ -137,5 +139,5 @@ Plans:
 | 3. Client Hardening | 2/2 | Complete | 2026-04-10 |
 | 4. Middleware Stack + Spec Compliance | 2/2 | Complete | 2026-04-10 |
 | 5. Search Tool Completion + Input Hardening + stdio | 2/2 | Complete | 2026-04-10 |
-| 6. Distribution | 0/? | Not started | - |
+| 6. Distribution | 0/1 | Not started | - |
 | 7. CI, Documentation, and Release | 0/? | Not started | - |
