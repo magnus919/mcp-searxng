@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v0.1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-04-10T18:30:00Z"
+last_updated: "2026-04-10T23:30:00Z"
 progress:
   total_phases: 7
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 7
-  completed_plans: 8
+  completed_plans: 9
   percent: 100
 ---
 
@@ -31,21 +31,21 @@ progress:
 
 **Milestone:** v1
 **Phase:** 5 (in progress)
-**Plan:** 1 of 2 complete
-**Status:** Phase 5, Plan 01 complete, ready for Plan 02 (tests)
+**Plan:** 2 of 2 complete
+**Status:** Phase 5 complete, ready for Phase 6
 
 ```
-Phase: [X][X][X][X][ ][ ][ ] 4/7
-Plan:  [X][ ] 1/2
+Phase: [X][X][X][X][X][ ][ ] 5/7
+Plan:  [X][X] 2/2
 ```
 
 ## Performance Metrics
 
 | Metric | Value |
 |--------|-------|
-| Plans completed | 10 |
+| Plans completed | 11 |
 | Plans failed | 0 |
-| Phases completed | 4/7 |
+| Phases completed | 5/7 |
 | Requirements delivered | 29/63 |
 | Research phases needed | 2 (Phases 4, 6) |
 
@@ -87,6 +87,9 @@ Plan:  [X][ ] 1/2
 - asyncio.run(_run_stdio()) for stdio mode (calling async method directly, not SDK sync wrapper)
 - configure_logging stream param defaults to sys.stderr via `stream or sys.stderr`
 - Query validation ordering: length check first (fast), then language regex (conditional)
+- Fixed warnings.captureWarnings -> logging.captureWarnings (function lives on logging module, not warnings)
+- stamina.set_testing(True) in validation test helpers to disable retries during search feature tests
+- subprocess.Popen with communicate(timeout=15) for stdio subprocess test
 
 ### Key Technical Constraints
 
@@ -109,10 +112,10 @@ Plan:  [X][ ] 1/2
 
 ## Session Continuity
 
-**Last session:** 2026-04-10T22:57:00Z
-**What happened:** Executed Phase 5 Plan 01 (Search Features + Input Validation + stdio): added time_range="week" and timeout_limit to search tool, updated docstring with 8 response keys + inline syntax, added query_max_length config field (default 2048) and language regex validation, wired --stdio entry point with _lifespan_cm and stderr-only logging. Full suite: 63 passed, 1 skipped.
-**Next step:** Execute Phase 5 Plan 02 (tests for search features, input validation, unskip stdio subprocess test)
+**Last session:** 2026-04-10T23:30:00Z
+**What happened:** Executed Phase 5 Plan 02 (Tests): added 15 search validation tests (time_range, timeout_limit, query length, language injection), updated EXPECTED_PARAMS, unskipped TEST-08 stdio subprocess test, fixed captureWarnings bug in __main__.py. Full suite: 79 passed, 0 skipped. Phase 5 complete.
+**Next step:** Execute Phase 6
 **Open threads:** None
 
 ---
-*Last updated: 2026-04-10 after 05-01 execution*
+*Last updated: 2026-04-10 after 05-02 execution*
