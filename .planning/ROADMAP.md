@@ -12,7 +12,7 @@
 - [x] **Phase 3: Client Hardening** - Add granular httpx timeouts, retry with bounded backoff (stamina), total-time budget, and disable follow_redirects so upstream failures are handled reliably
 - [x] **Phase 4: Middleware Stack + Spec Compliance** - Rewrite auth as pure ASGI, add Origin validation, request logging middleware, rate limiting, /readyz deep health check, and structured auth-failure audit logging
 - [x] **Phase 5: Search Tool Completion + Input Hardening + stdio** - Ship the three SEARCH feature changes, add query/language input validation, and wire the stdio transport entry point
-- [ ] **Phase 6: Distribution** - Bundle SearXNG into docker-compose.yml with shipped settings.yml, harden the Dockerfile with pinned digest + uv.lock + .dockerignore, and ship the override example
+- [x] **Phase 6: Distribution** - Bundle SearXNG into docker-compose.yml with shipped settings.yml, harden the Dockerfile with pinned digest + uv.lock + .dockerignore, and ship the override example
 - [ ] **Phase 7: CI, Documentation, and Release** - Stand up GitHub Actions CI + multi-arch GHCR release pipeline, write public-facing docs (README, CHANGELOG, SECURITY.md, CONTRIBUTING.md), and cut v0.1.0
 
 ## Phase Details
@@ -139,5 +139,5 @@ Plans:
 | 3. Client Hardening | 2/2 | Complete | 2026-04-10 |
 | 4. Middleware Stack + Spec Compliance | 2/2 | Complete | 2026-04-10 |
 | 5. Search Tool Completion + Input Hardening + stdio | 2/2 | Complete | 2026-04-10 |
-| 6. Distribution | 0/1 | Not started | - |
+| 6. Distribution | 1/1 | Complete | 2026-04-11 |
 | 7. CI, Documentation, and Release | 0/? | Not started | - |
