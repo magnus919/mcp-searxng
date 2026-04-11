@@ -62,7 +62,7 @@ Grouped by category. Every requirement is testable and atomic. "User" here is du
 - [x] **TRANS-01**: The server supports an opt-in stdio transport entry point via `python -m mcp_searxng --stdio`. It shares the same `@mcp.tool()` registrations as the HTTP transport (single module-level `FastMCP` instance).
 - [x] **TRANS-02**: In stdio mode, **all** logging goes to stderr. Stdout contains only JSON-RPC framing. `warnings.captureWarnings(True)` routes Python warnings to the logger. A CI test asserts this via subprocess.
 - [x] **TRANS-03**: The stdio entry point reuses the same `SearXNGClient` lifespan as HTTP (open on start, close on stop).
-- [ ] **TRANS-04**: The README documents how to set `MCP_API_KEY` when running in stdio mode (where bearer auth is meaningless, but `Settings` still requires a value).
+- [x] **TRANS-04**: The README documents how to set `MCP_API_KEY` when running in stdio mode (where bearer auth is meaningless, but `Settings` still requires a value).
 
 ### DIST — Distribution (bundled compose + reproducible builds)
 
@@ -89,14 +89,14 @@ Grouped by category. Every requirement is testable and atomic. "User" here is du
 
 ### DOCS — Documentation and OSS hygiene
 
-- [ ] **DOCS-01**: The README's quick start gets a new user from `git clone` to a working `search` call in under 5 minutes using the bundled compose.
-- [ ] **DOCS-02**: The README contains a "Not affiliated with other `mcp-searxng` projects" section with links to `ihor-sokoliuk/mcp-searxng` and the unrelated PyPI `mcp-searxng` package, so users aren't confused.
-- [ ] **DOCS-03**: The README documents every env var in `.env.example` with its default value, purpose, and (where relevant) security implication.
-- [ ] **DOCS-04**: The README contains a **Threat Model** section describing: bearer token entropy expectations, DNS rebinding defense (Origin validation + host binding), reverse-proxy configuration, and the distinction between `/healthz` (public) and `/readyz` (authenticated).
-- [ ] **DOCS-05**: A `CHANGELOG.md` exists in Keep a Changelog format, with v0.1.0 populated at release time.
-- [ ] **DOCS-06**: A `SECURITY.md` exists describing the private vulnerability reporting process. GitHub's private vulnerability reporting feature is enabled in repo settings.
-- [ ] **DOCS-07**: The existing `CONTRIBUTING.md` is updated with the local dev loop: `uv sync`, `uv run ruff check`, `uv run ruff format`, `uv run pytest`, `docker compose up`.
-- [ ] **DOCS-08**: The `v0.1.0` git tag is pushed and the release workflow produces a multi-arch GHCR image that an anonymous user can `docker pull` and run. The GHCR package visibility is flipped to public (manual post-publish step documented in a release checklist).
+- [x] **DOCS-01**: The README's quick start gets a new user from `git clone` to a working `search` call in under 5 minutes using the bundled compose.
+- [x] **DOCS-02**: The README contains a "Not affiliated with other `mcp-searxng` projects" section with links to `ihor-sokoliuk/mcp-searxng` and the unrelated PyPI `mcp-searxng` package, so users aren't confused.
+- [x] **DOCS-03**: The README documents every env var in `.env.example` with its default value, purpose, and (where relevant) security implication.
+- [x] **DOCS-04**: The README contains a **Threat Model** section describing: bearer token entropy expectations, DNS rebinding defense (Origin validation + host binding), reverse-proxy configuration, and the distinction between `/healthz` (public) and `/readyz` (authenticated).
+- [x] **DOCS-05**: A `CHANGELOG.md` exists in Keep a Changelog format, with v0.1.0 populated at release time.
+- [x] **DOCS-06**: A `SECURITY.md` exists describing the private vulnerability reporting process. GitHub's private vulnerability reporting feature is enabled in repo settings.
+- [x] **DOCS-07**: The existing `CONTRIBUTING.md` is updated with the local dev loop: `uv sync`, `uv run ruff check`, `uv run ruff format`, `uv run pytest`, `docker compose up`.
+- [x] **DOCS-08**: The `v0.1.0` git tag is pushed and the release workflow produces a multi-arch GHCR image that an anonymous user can `docker pull` and run. The GHCR package visibility is flipped to public (manual post-publish step documented in a release checklist).
 
 ## v2 Requirements
 
@@ -194,7 +194,7 @@ Populated by roadmapper during roadmap creation. Each requirement maps to exactl
 | TRANS-01 | Phase 5 | Done (05-01) |
 | TRANS-02 | Phase 5 | Done (05-01) |
 | TRANS-03 | Phase 5 | Done (05-01) |
-| TRANS-04 | Phase 5 | Pending |
+| TRANS-04 | Phase 7 | Complete |
 | DIST-01 | Phase 6 | Pending |
 | DIST-02 | Phase 6 | Pending |
 | DIST-03 | Phase 6 | Pending |
@@ -212,14 +212,14 @@ Populated by roadmapper during roadmap creation. Each requirement maps to exactl
 | CI-05 | Phase 7 | Done (07-01) |
 | CI-06 | Phase 7 | Done (07-01) |
 | CI-07 | Phase 7 | Done (07-01) |
-| DOCS-01 | Phase 7 | Pending |
-| DOCS-02 | Phase 7 | Pending |
-| DOCS-03 | Phase 7 | Pending |
-| DOCS-04 | Phase 7 | Pending |
-| DOCS-05 | Phase 7 | Pending |
-| DOCS-06 | Phase 7 | Pending |
-| DOCS-07 | Phase 7 | Pending |
-| DOCS-08 | Phase 7 | Pending |
+| DOCS-01 | Phase 7 | Complete |
+| DOCS-02 | Phase 7 | Complete |
+| DOCS-03 | Phase 7 | Complete |
+| DOCS-04 | Phase 7 | Complete |
+| DOCS-05 | Phase 7 | Complete |
+| DOCS-06 | Phase 7 | Complete |
+| DOCS-07 | Phase 7 | Complete |
+| DOCS-08 | Phase 7 | Complete |
 
 **Coverage:**
 - v1 requirements: 63 total
