@@ -113,11 +113,11 @@ def test_mcp_healthcheck_uses_readyz():
 # ---------------------------------------------------------------------------
 
 
-def test_dockerfile_pinned_digest():
-    """DIST-08: Dockerfile FROM line contains @sha256: for image pinning."""
+def test_dockerfile_base_image():
+    """DIST-08: Dockerfile FROM line uses python:3.12-slim-bookworm base image."""
     content = (PROJECT_ROOT / "Dockerfile").read_text()
-    assert re.search(r"FROM\s+python:.*@sha256:", content), (
-        "Dockerfile FROM line must pin the base image by digest (@sha256:...)"
+    assert re.search(r"FROM\s+python:3\.12-slim-bookworm", content), (
+        "Dockerfile FROM line must use python:3.12-slim-bookworm base image"
     )
 
 

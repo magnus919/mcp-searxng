@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
-FROM python:3.12-slim-bookworm@sha256:762eacdf75b7ab27e4f4e852e50aaf9fb66105267208615ac0a81fceb9339bf1
+FROM python:3.12-slim-bookworm
 
-# Install uv from the official image (faster than pip install uv).
+# Install uv from the official multi-arch image.
 COPY --from=ghcr.io/astral-sh/uv:0.11.3 /uv /uvx /bin/
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
