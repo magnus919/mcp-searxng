@@ -128,7 +128,7 @@ Plans:
   5. `CHANGELOG.md`, `SECURITY.md`, and an updated `CONTRIBUTING.md` exist, and `docker pull ghcr.io/magnus919/mcp-searxng:0.1.0` succeeds anonymously on both amd64 and arm64 after the GHCR package visibility is flipped to public
 **Plans:** 2 plans
 Plans:
-- [ ] 07-01-PLAN.md -- CI workflows (ci.yml, release.yml) and dependabot.yml
+- [x] 07-01-PLAN.md -- CI workflows (ci.yml, release.yml) and dependabot.yml
 - [ ] 07-02-PLAN.md -- Documentation (README, CHANGELOG, SECURITY.md, CONTRIBUTING.md) and release checklist
 **Research needed**: no
 **UI hint**: no
@@ -143,4 +143,4 @@ Plans:
 | 4. Middleware Stack + Spec Compliance | 2/2 | Complete | 2026-04-10 |
 | 5. Search Tool Completion + Input Hardening + stdio | 2/2 | Complete | 2026-04-10 |
 | 6. Distribution | 1/1 | Complete | 2026-04-11 |
-| 7. CI, Documentation, and Release | 0/2 | Not started | - |
+| 7. CI, Documentation, and Release | 1/2 | In progress | - |

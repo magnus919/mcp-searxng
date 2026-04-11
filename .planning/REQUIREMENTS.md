@@ -79,13 +79,13 @@ Grouped by category. Every requirement is testable and atomic. "User" here is du
 
 ### CI — Continuous integration and release pipeline
 
-- [ ] **CI-01**: `.github/workflows/ci.yml` runs on every pull request and push to `main`. Steps: `ruff check`, `ruff format --check`, `pytest`, and `docker build` (smoke, no push). All steps are required to pass before merge.
-- [ ] **CI-02**: `.github/workflows/release.yml` runs on `push: tags: ['v*']` only. Builds a multi-arch image (`linux/amd64` on `ubuntu-24.04`, `linux/arm64` on `ubuntu-24.04-arm`) using GitHub's native arm64 runners — **not QEMU**. Merges per-arch digests into a single multi-arch manifest.
-- [ ] **CI-03**: The release workflow publishes to `ghcr.io/magnus919/mcp-searxng` with tags `X.Y.Z`, `X.Y`, `latest` (derived by `docker/metadata-action@v6` from the git tag). Push to `main` separately publishes `:main`.
-- [ ] **CI-04**: The release workflow declares minimum-necessary `permissions`: `contents: read`, `packages: write`, plus `id-token: write` and `attestations: write` for SBOM/provenance.
-- [ ] **CI-05**: After publish, the release workflow performs an anonymous `docker pull` of the new `:latest` tag on both arches and runs a smoke test (`docker run` the image and assert it starts and responds on `/healthz`).
-- [ ] **CI-06**: `.github/dependabot.yml` is configured to watch the `uv` (pip), `docker`, and `github-actions` ecosystems.
-- [ ] **CI-07**: A CI job runs the bundled `docker-compose.yml` end-to-end on every PR: generates the secrets, `docker compose up -d`, polls `/readyz` until healthy, invokes the `search` tool against the MCP endpoint, asserts a valid JSON response, tears down. Must complete within a single CI job.
+- [x] **CI-01**: `.github/workflows/ci.yml` runs on every pull request and push to `main`. Steps: `ruff check`, `ruff format --check`, `pytest`, and `docker build` (smoke, no push). All steps are required to pass before merge.
+- [x] **CI-02**: `.github/workflows/release.yml` runs on `push: tags: ['v*']` only. Builds a multi-arch image (`linux/amd64` on `ubuntu-24.04`, `linux/arm64` on `ubuntu-24.04-arm`) using GitHub's native arm64 runners — **not QEMU**. Merges per-arch digests into a single multi-arch manifest.
+- [x] **CI-03**: The release workflow publishes to `ghcr.io/magnus919/mcp-searxng` with tags `X.Y.Z`, `X.Y`, `latest` (derived by `docker/metadata-action@v6` from the git tag). Push to `main` separately publishes `:main`.
+- [x] **CI-04**: The release workflow declares minimum-necessary `permissions`: `contents: read`, `packages: write`, plus `id-token: write` and `attestations: write` for SBOM/provenance.
+- [x] **CI-05**: After publish, the release workflow performs an anonymous `docker pull` of the new `:latest` tag on both arches and runs a smoke test (`docker run` the image and assert it starts and responds on `/healthz`).
+- [x] **CI-06**: `.github/dependabot.yml` is configured to watch the `uv` (pip), `docker`, and `github-actions` ecosystems.
+- [x] **CI-07**: A CI job runs the bundled `docker-compose.yml` end-to-end on every PR: generates the secrets, `docker compose up -d`, polls `/readyz` until healthy, invokes the `search` tool against the MCP endpoint, asserts a valid JSON response, tears down. Must complete within a single CI job.
 
 ### DOCS — Documentation and OSS hygiene
 
@@ -205,13 +205,13 @@ Populated by roadmapper during roadmap creation. Each requirement maps to exactl
 | DIST-08 | Phase 6 | Pending |
 | DIST-09 | Phase 6 | Pending |
 | DIST-10 | Phase 6 | Pending |
-| CI-01 | Phase 7 | Pending |
-| CI-02 | Phase 7 | Pending |
-| CI-03 | Phase 7 | Pending |
-| CI-04 | Phase 7 | Pending |
-| CI-05 | Phase 7 | Pending |
-| CI-06 | Phase 7 | Pending |
-| CI-07 | Phase 7 | Pending |
+| CI-01 | Phase 7 | Done (07-01) |
+| CI-02 | Phase 7 | Done (07-01) |
+| CI-03 | Phase 7 | Done (07-01) |
+| CI-04 | Phase 7 | Done (07-01) |
+| CI-05 | Phase 7 | Done (07-01) |
+| CI-06 | Phase 7 | Done (07-01) |
+| CI-07 | Phase 7 | Done (07-01) |
 | DOCS-01 | Phase 7 | Pending |
 | DOCS-02 | Phase 7 | Pending |
 | DOCS-03 | Phase 7 | Pending |
