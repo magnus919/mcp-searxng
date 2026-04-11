@@ -112,7 +112,7 @@ Plans:
   5. The MCP server's healthcheck in `docker-compose.yml` probes `/readyz` with the bearer token injected from `MCP_API_KEY`
 **Plans:** 1 plan
 Plans:
-- [ ] 06-01-PLAN.md -- Distribution files: Dockerfile hardening, docker-compose.yml with bundled SearXNG, searxng/settings.yml, .dockerignore, override example, .env.example update, content tests
+- [x] 06-01-PLAN.md -- Distribution files: Dockerfile hardening, docker-compose.yml with bundled SearXNG, searxng/settings.yml, .dockerignore, override example, .env.example update, content tests
 **Research needed**: yes (verify current SearXNG Docker image defaults -- healthcheck endpoint, secret_key refusal behavior, limiter defaults, and bot-detection User-Agent classification -- against the pinned image digest at execution time)
 **UI hint**: no
 
@@ -126,7 +126,10 @@ Plans:
   3. A CI job runs the bundled `docker-compose.yml` end-to-end: generates secrets, starts the stack, polls `/readyz`, invokes the `search` tool, asserts a valid JSON response, and tears down -- all within a single CI job
   4. The README's quick-start section enables a new user to go from `git clone` to a successful `search` tool call in under 5 minutes using the bundled compose, and includes an env var reference, threat model, and "Not affiliated with other mcp-searxng projects" note
   5. `CHANGELOG.md`, `SECURITY.md`, and an updated `CONTRIBUTING.md` exist, and `docker pull ghcr.io/magnus919/mcp-searxng:0.1.0` succeeds anonymously on both amd64 and arm64 after the GHCR package visibility is flipped to public
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 07-01-PLAN.md -- CI workflows (ci.yml, release.yml) and dependabot.yml
+- [ ] 07-02-PLAN.md -- Documentation (README, CHANGELOG, SECURITY.md, CONTRIBUTING.md) and release checklist
 **Research needed**: no
 **UI hint**: no
 
@@ -140,4 +143,4 @@ Plans:
 | 4. Middleware Stack + Spec Compliance | 2/2 | Complete | 2026-04-10 |
 | 5. Search Tool Completion + Input Hardening + stdio | 2/2 | Complete | 2026-04-10 |
 | 6. Distribution | 1/1 | Complete | 2026-04-11 |
-| 7. CI, Documentation, and Release | 0/? | Not started | - |
+| 7. CI, Documentation, and Release | 0/2 | Not started | - |
