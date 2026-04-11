@@ -26,6 +26,8 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    environment:
+      - SEARXNG_BASE_URL=http://searxng:8080
     ports:
       - "${MCP_PORT}:${MCP_PORT}"
     depends_on:
