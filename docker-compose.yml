@@ -1,7 +1,6 @@
 services:
   searxng:
     image: docker.io/searxng/searxng:latest
-    container_name: mcp-searxng-search
     restart: unless-stopped
     environment:
       - SEARXNG_SECRET=${SEARXNG_SECRET_KEY}
@@ -22,7 +21,6 @@ services:
     build:
       context: .
     image: mcp-searxng:latest
-    container_name: mcp-searxng
     restart: unless-stopped
     env_file:
       - .env
