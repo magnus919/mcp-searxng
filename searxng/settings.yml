@@ -17,3 +17,14 @@ search:
   formats:
     - html
     - json
+
+# Optional engines that require API keys.
+# Keys are injected via environment variables in docker-compose.yml.
+# An engine with an empty api_key is ignored by SearXNG at startup.
+engines:
+  - name: brave-api
+    engine: brave
+    api_key: "${BRAVE_API_KEY}"
+    disabled: false
+    weight: 2.0
+    categories: [general]
