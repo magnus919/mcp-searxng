@@ -1,0 +1,19 @@
+# To use an external SearXNG instance instead of the bundled one:
+#
+#   1. cp docker-compose.override.yml.example docker-compose.override.yml
+#   2. Set SEARXNG_BASE_URL in your .env to your external SearXNG URL
+#   3. docker compose up -d
+#
+# The override disables the bundled SearXNG service and removes the
+# depends_on constraint from the MCP server.
+
+services:
+  searxng:
+    # Scale to 0 effectively disables this service
+    deploy:
+      replicas: 0
+
+  mcp-searxng:
+    depends_on: {}
+    environment:
+      - SEARXNG_BASE_URL=${SEARXNG_BASE_URL}

@@ -1,0 +1,19 @@
+# SearXNG settings for mcp-searxng bundled deployment.
+# Bind-mounted to /etc/searxng/settings.yml in the SearXNG container.
+# Inherits all SearXNG defaults; overrides only what mcp-searxng needs.
+# See: https://docs.searxng.org/admin/settings/settings.html
+
+use_default_settings: true
+
+general:
+  instance_name: "mcp-searxng"
+
+server:
+  secret_key: "${SEARXNG_SECRET}"
+  limiter: false
+  public_instance: false
+
+search:
+  formats:
+    - html
+    - json

@@ -1,4 +1,22 @@
 services:
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    container_name: mcp-searxng-search
+    restart: unless-stopped
+    environment:
+      - SEARXNG_SECRET=${SEARXNG_SECRET_KEY}
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+      - searxng-data:/var/cache/searxng/
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
   mcp-searxng:
     build:
       context: .
@@ -7,16 +25,29 @@ services:
     restart: unless-stopped
     env_file:
       - .env
-    # Port mapping is driven entirely by MCP_PORT in .env — no hardcoded ports.
+    environment:
+      - SEARXNG_BASE_URL=http://searxng:8080
     ports:
       - "${MCP_PORT}:${MCP_PORT}"
+    depends_on:
+      searxng:
+        condition: service_healthy
     healthcheck:
       test:
         - CMD
         - python
         - -c
-        - "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"MCP_PORT\"]}/healthz').read()"
+        - "import os,urllib.request;key=os.environ['MCP_API_KEY'];port=os.environ['MCP_PORT'];req=urllib.request.Request(f'http://127.0.0.1:{port}/readyz',headers={'Authorization':f'Bearer {key}'});urllib.request.urlopen(req).read()"
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 10s
+    networks:
+      - internal
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  searxng-data:
