@@ -16,24 +16,24 @@ classifiers = [
     "Topic :: Internet :: WWW/HTTP",
 ]
 dependencies = [
-    "mcp[cli]>=1.2.0,<2.0.0",
-    "httpx>=0.27",
-    "pydantic>=2.7",
-    "pydantic-settings>=2.3",
-    "starlette>=0.37",
-    "uvicorn>=0.30",
-    "structlog>=25.4",
+    "mcp[cli]>=1.27.0,<2.0.0",
+    "httpx>=0.28.1",
+    "pydantic>=2.12.5",
+    "pydantic-settings>=2.13.1",
+    "starlette>=1.0.0",
+    "uvicorn>=0.44.0",
+    "structlog>=25.5.0",
     "stamina>=25.2",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "ruff>=0.6",
-    "pytest>=9",
+    "ruff>=0.15.10",
+    "pytest>=9.0.3",
     "pytest-asyncio>=1.3",
-    "pytest-timeout>=2.3",
-    "respx>=0.23",
-    "pyyaml>=6.0",
+    "pytest-timeout>=2.4.0",
+    "respx>=0.23.1",
+    "pyyaml>=6.0.3",
 ]
 
 [project.scripts]
