@@ -1,6 +1,6 @@
 # Contributing to mcp-searxng
 
-Thanks for your interest in contributing. This project is a small, focused MCP server exposing the SearXNG search API, and contributions of any size — bug reports, docs fixes, new features — are welcome.
+Thanks for your interest in contributing. This project is a small, focused MCP server exposing the SearXNG search API, and contributions of any size -- bug reports, docs fixes, new features -- are welcome.
 
 ## Code of conduct
 
@@ -29,24 +29,31 @@ Be kind, be constructive, assume good faith. Disagreements are fine; personal at
    # Fill in SEARXNG_BASE_URL and MCP_API_KEY at minimum.
    ```
 
-3. **Make your change.** Keep it focused — one concern per pull request. If you spot an unrelated issue along the way, prefer a separate PR for it.
+3. **Make your change.** Keep it focused -- one concern per pull request. If you spot an unrelated issue along the way, prefer a separate PR for it.
 
 4. **Run the checks:**
 
    ```bash
    uv run ruff check .
    uv run ruff format --check .
+   uv run pytest -x
    ```
 
-5. **Test manually.** There is no automated test suite yet (contributions welcome). At minimum, bring the server up against a real SearXNG instance and confirm that both `search` and `list_engines` work end-to-end.
+5. **Optionally verify with Docker:**
 
-6. **Commit** with a clear message. Use the imperative mood ("Add timeout handling", not "Added timeout handling"). For non-trivial changes, explain the *why* in the commit body.
+   ```bash
+   docker compose up -d --build
+   curl http://localhost:8000/healthz
+   docker compose down
+   ```
+
+6. **Commit** with a clear message in imperative mood ("Add timeout handling", not "Added timeout handling"). For non-trivial changes, explain the *why* in the commit body.
 
 7. **Open a pull request.** Describe what changed and why, and link any related issues.
 
 ## Pull request expectations
 
-- PRs should pass lint and format checks.
+- PRs must pass CI (lint, format, tests, Docker build).
 - Keep diffs focused. Avoid drive-by refactors in feature PRs.
 - Update documentation (`README.md`, `CLAUDE.md`, `.env.example`) when behavior or configuration changes.
 - Be responsive to review feedback. We try to review quickly and appreciate the same in return.
@@ -55,11 +62,14 @@ Be kind, be constructive, assume good faith. Disagreements are fine; personal at
 
 ```
 src/mcp_searxng/
-├── config.py          # pydantic-settings, env loading
-├── searxng_client.py  # httpx wrapper around /search and /config
-├── server.py          # FastMCP tools + bearer-auth middleware
-└── __main__.py        # uvicorn entry point
++-- config.py          # pydantic-settings, env loading
++-- logging.py         # structlog configuration
++-- searxng_client.py  # httpx wrapper around /search and /config
++-- server.py          # FastMCP tools + pure ASGI middleware stack
++-- __main__.py        # entry point (HTTP and stdio)
 ```
+
+The project has 95+ automated tests covering middleware, auth, rate limiting, tool registration, client behavior, logging, and configuration. Run them with `uv run pytest -x`.
 
 See [CLAUDE.md](CLAUDE.md) for a deeper architectural walkthrough.
 
@@ -69,4 +79,4 @@ By submitting a pull request, you agree that your contribution will be licensed 
 
 ## Questions?
 
-Open a GitHub issue with the `question` label, or start a discussion on the repository. If you're not sure whether something is a bug, a feature request, or a question, open an issue anyway — we'll figure it out together.
+Open a GitHub issue with the `question` label, or start a discussion on the repository. If you're not sure whether something is a bug, a feature request, or a question, open an issue anyway -- we'll figure it out together.
