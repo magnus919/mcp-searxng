@@ -30,4 +30,4 @@ USER mcp
 # The bind port is configured at runtime via MCP_PORT. No EXPOSE is
 # hardcoded -- docker-compose.yml publishes whatever MCP_PORT you set in .env.
 
-CMD ["uv", "run", "python", "-m", "mcp_searxng"]
+CMD ["python", "-m", "mcp_searxng"]
