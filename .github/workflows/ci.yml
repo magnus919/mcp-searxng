@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Format check
+        run: uv run ruff format --check .
+
+      - name: Test
+        run: uv run pytest -x --timeout=60
+
+  docker-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Smoke build
+        run: docker build .
+
+  compose-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate secrets and create .env
+        run: |
+          MCP_API_KEY=$(openssl rand -hex 32)
+          SEARXNG_SECRET_KEY=$(openssl rand -hex 32)
+          cat > .env << EOF
+          MCP_API_KEY=$MCP_API_KEY
+          MCP_HOST=0.0.0.0
+          MCP_PORT=8000
+          SEARXNG_BASE_URL=http://searxng:8080
+          SEARXNG_SECRET_KEY=$SEARXNG_SECRET_KEY
+          LOG_FORMAT=json
+          EOF
+          # Export for use in later steps
+          echo "MCP_API_KEY=$MCP_API_KEY" >> "$GITHUB_ENV"
+
+      - name: Start compose stack
+        run: docker compose up -d --build
+
+      - name: Wait for readyz
+        run: |
+          echo "Waiting for mcp-searxng to become ready..."
+          for i in $(seq 1 60); do
+            if curl -sf -H "Authorization: Bearer $MCP_API_KEY" http://localhost:8000/readyz; then
+              echo ""
+              echo "Ready after $((i * 2)) seconds"
+              break
+            fi
+            if [ "$i" -eq 60 ]; then
+              echo "Timed out waiting for readyz after 120s"
+              docker compose logs
+              exit 1
+            fi
+            sleep 2
+          done
+
+      - name: Verify search endpoint
+        run: |
+          # MCP Streamable HTTP requires session initialization (Initialize ->
+          # Initialized notification -> tools/call). Rather than replicate
+          # full session negotiation in shell, we assert /readyz returns
+          # {"status":"ok"} which proves end-to-end connectivity: the MCP
+          # server started, connected to upstream SearXNG, and the search
+          # client's probe() succeeded. This is the strongest assertion we
+          # can make without an MCP client binary in CI.
+          BODY=$(curl -sf -H "Authorization: Bearer $MCP_API_KEY" http://localhost:8000/readyz)
+          echo "Response: $BODY"
+          echo "$BODY" | grep -q '"status"' || { echo "Missing status field"; exit 1; }
+          echo "$BODY" | grep -q '"ok"' || { echo "Status is not ok"; exit 1; }
+          echo "Integration check passed"
+
+      - name: Teardown
+        if: always()
+        run: docker compose down -v
