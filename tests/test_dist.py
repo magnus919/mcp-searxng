@@ -141,9 +141,7 @@ def test_dockerfile_nonroot_user():
     """DIST-10: Dockerfile creates non-root mcp user with UID 1001."""
     content = (PROJECT_ROOT / "Dockerfile").read_text()
     assert "USER mcp" in content
-    assert re.search(r"useradd.*--uid\s+1001", content) or re.search(
-        r"useradd.*-u\s+1001", content
-    )
+    assert re.search(r"useradd.*--uid\s+1001", content) or re.search(r"useradd.*-u\s+1001", content)
 
 
 # ---------------------------------------------------------------------------
